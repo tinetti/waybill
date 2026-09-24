@@ -12,6 +12,8 @@ import './brief.test.js';
 import './cli.test.js';
 import './commands.test.js';
 import './doctor.test.js';
+import './fleet-dash-model.test.js';
+import './fleet-dash-scan.test.js';
 import './fleet.test.js';
 import './frontmatter.test.js';
 import './guide.test.js';
