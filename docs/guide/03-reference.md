@@ -37,7 +37,7 @@ repository.
 | --- | --- |
 | `waybill new` | Prints the off-route brainstorm's waybill and its `/waybill:bay` handoff, and nothing else |
 | `waybill bay <branch>` | Creates the branch and its bay, then hands off the next leg |
-| `waybill bay --list` | Lists the branches a bay could be cut or reopened for, and changes nothing |
+| `waybill bay --list` | Lists the branches a bay could be cut or reopened for, local or on origin only, and changes nothing |
 | `waybill next [<branch>[/<leg>]]` | Where this docket stands, and the waybill for the next leg |
 | `waybill status` | Where this docket stands without the waybill, or the whole fleet on the trunk |
 | `waybill brief [<branch>]` | Where the next leg's brief goes, and what it should say. Writes no brief itself |

@@ -249,13 +249,23 @@ export function openBay(branch, opts) {
   }
 
   const branchExists = git(cwd, ['show-ref', '--verify', '--quiet', `refs/heads/${branch}`]).ok;
-  const base = branchExists ? null : resolveBase(cwd, opts.base);
+  const trunkBase = branchExists ? null : resolveBase(cwd, opts.base);
+
+  // Asked only after `resolveBase`, whose fetch is what brings in a branch pushed from elsewhere. A
+  // branch origin already has is checked out from there, commits and all, rather than cut afresh
+  // from the trunk under the same name. An explicit base is a request for a new branch, and wins.
+  const onOrigin =
+    !branchExists &&
+    opts.base === undefined &&
+    git(cwd, ['show-ref', '--verify', '--quiet', `refs/remotes/origin/${branch}`]).ok;
+  const base = onOrigin ? `origin/${branch}` : trunkBase;
 
   // `--no-track` for `gwt`'s reason: a new branch tracking origin/<default> makes `git pull` in the
-  // new bay try to merge the default branch into the feature branch.
+  // new bay try to merge the default branch into the feature branch. A branch taken from origin is
+  // the opposite case — its upstream is the branch it came from, so `--track`.
   const added = branchExists
     ? git(cwd, ['worktree', 'add', target, branch])
-    : git(cwd, ['worktree', 'add', '--no-track', '-b', branch, target, base]);
+    : git(cwd, ['worktree', 'add', onOrigin ? '--track' : '--no-track', '-b', branch, target, base]);
   if (!added.ok) {
     throw new BayError(`could not create the bay at ${target} — git said: ${firstLine(added.stderr)}`);
   }

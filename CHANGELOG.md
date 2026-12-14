@@ -6,6 +6,15 @@ whatever has not shipped yet.
 
 ## Unreleased
 
+### `/waybill:bay` offers branches only origin has, and checks them out from origin
+
+`waybill bay --list` now lists every branch origin has that this clone has no local branch for,
+marked `remote`, after the local branches without a bay and before those with one. Origin is read
+as last fetched; the list still fetches nothing. `waybill bay <branch>` on such a branch fetches,
+then creates it from `origin/<branch>` with tracking set, instead of cutting a new branch of the
+same name from the trunk and leaving the pushed commits behind. A branch origin does not have is
+still cut from the trunk, untracked.
+
 ### The help page speaks the `/waybill:` forms, and its route has column headers
 
 `/waybill:help` now names every verb as the slash command you type in a session: FROM ZERO is four

@@ -555,7 +555,7 @@ describe('`/waybill:bay` with and without a branch', () => {
   it('keys the branch menu on the heading and the empty answer the renderer actually emits', () => {
     // Asserted against the renderer's output rather than a hand-typed copy, for the reason the
     // `next` check above gives: reword the heading and the prompt silently turns off.
-    const heading = renderBaySelect('main', [{ branch: 'feat/x', bay: null, isNew: false, reason: null }])
+    const heading = renderBaySelect('main', [{ branch: 'feat/x', bay: null, remote: false, isNew: false, reason: null }])
       .split('\n')
       .find((line) => line.endsWith(':'));
     const empty = renderBaySelect('main', []).split(' — ')[0].replace(/ main$/, '');
@@ -564,6 +564,26 @@ describe('`/waybill:bay` with and without a branch', () => {
     assert.ok(heading && source.includes(heading), `commands/bay.md does not branch on \`${heading}\``);
     assert.ok(source.includes(empty), `commands/bay.md does not branch on \`${empty}\``);
     assert.match(source, /\*\*verbatim\*\*/, 'commands/bay.md no longer states the verbatim rule');
+  });
+
+  it('gives the branch menu a description for every status a row can carry', () => {
+    // Taken from the renderer, so a new status cannot ship without the prompt knowing what to say.
+    const rows = [
+      { branch: 'feat/a', bay: null, remote: false, isNew: false, reason: null },
+      { branch: 'feat/b', bay: null, remote: false, isNew: true, reason: null },
+      { branch: 'feat/c', bay: null, remote: true, isNew: false, reason: null },
+    ];
+    const statuses = renderBaySelect('main', rows)
+      .split('\n')
+      .filter((line) => line.includes(' · '))
+      .map((line) => line.split(' · ')[1]);
+
+    const source = fs.readFileSync(path.join(COMMANDS, 'bay.md'), 'utf8');
+    for (const status of statuses) {
+      // Markdown wraps anywhere, so the words may be split across lines.
+      const marked = new RegExp(`row\\s+marked\\s+\`${status.replace(/ /g, '\\s+')}\``);
+      assert.match(source, marked, `commands/bay.md does not describe \`${status}\``);
+    }
   });
 
   it('declares on `bay`\'s allowed-tools line what it asks with, moves with and invokes with, and nothing beyond', () => {

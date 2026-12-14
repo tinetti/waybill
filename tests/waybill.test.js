@@ -648,9 +648,15 @@ describe('cdCommand', () => {
  */
 function branchRows() {
   return [
-    { branch: 'feat/session-handover', bay: null, isNew: false, reason: 'tmux window "session-handover"' },
-    { branch: 'fix/stamp-scoping', bay: null, isNew: false, reason: null },
-    { branch: 'ideation/fleet-view', bay: '/repo/.claude/worktrees/waybill-ideation-fleet-view', isNew: false, reason: null },
+    { branch: 'feat/session-handover', bay: null, remote: false, isNew: false, reason: 'tmux window "session-handover"' },
+    { branch: 'fix/stamp-scoping', bay: null, remote: false, isNew: false, reason: null },
+    {
+      branch: 'ideation/fleet-view',
+      bay: '/repo/.claude/worktrees/waybill-ideation-fleet-view',
+      remote: false,
+      isNew: false,
+      reason: null,
+    },
   ];
 }
 
@@ -661,10 +667,21 @@ describe('renderBaySelect', () => {
 
   it('renders a suggested new branch first, marked new, with the signal behind it', () => {
     const rows = [
-      { branch: 'feat/bay-picker', bay: null, isNew: true, reason: 'tmux window "bay picker"' },
+      { branch: 'feat/bay-picker', bay: null, remote: false, isNew: true, reason: 'tmux window "bay picker"' },
       ...branchRows().slice(1),
     ];
     assertGolden(GOLDEN, 'bay-select-new', renderBaySelect('main', rows));
+  });
+
+  it('marks a branch only origin has as remote, after the local ones without a bay', () => {
+    const [promoted, plain, withBay] = branchRows();
+    const rows = [
+      promoted,
+      plain,
+      { branch: 'feat/fleet-dashboard', bay: null, remote: true, isNew: false, reason: null },
+      withBay,
+    ];
+    assertGolden(GOLDEN, 'bay-select-remote', renderBaySelect('main', rows));
   });
 
   it('carries the exact literal `commands/bay.md` branches on', () => {

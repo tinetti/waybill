@@ -125,7 +125,7 @@ step.
 | --- | --- | --- |
 | `waybill new` | `/waybill:new` | Begin an effort: the off-route brainstorm's waybill, then the `/waybill:bay` line that opens the docket |
 | `waybill bay <branch>` | `/waybill:bay [<branch>]` | Cut the branch and its bay, then hand off the leg that follows |
-| `waybill bay --list` | `/waybill:bay` with no branch | The branches a bay could be cut or reopened for, and nothing changed |
+| `waybill bay --list` | `/waybill:bay` with no branch | The branches a bay could be cut or reopened for, local or on origin only, and nothing changed |
 | `waybill next [<branch>[/<leg>]]` | `/waybill:next [<branch>[/<leg>]]` | Where this docket stands, and the waybill for the next leg — with a leg, from any checkout: move into its bay and run it |
 | `waybill status` | `/waybill:status` | Where this docket stands, or the whole fleet from the trunk |
 | `waybill brief [<branch>]` | `/waybill:brief [<branch>]` | Where the next leg's brief goes, and what it should say — the slash command then writes it |
@@ -202,17 +202,23 @@ cleanup; `/waybill:bay` acts on it by moving the session into the bay, and runs 
 
 `waybill bay` needs exactly one branch; a bare `waybill bay` is a usage error. `waybill bay --list`
 is what to ask instead when you have not decided: every local branch but the trunk (and whatever the
-main checkout has checked out, which git will not give a bay), the ones without a bay first. It
-exits 0 and changes nothing, even when the only answer is `no branches besides main`:
+main checkout has checked out, which git will not give a bay), the ones without a bay first, then
+every branch only origin has, marked `remote`, then the ones with a bay. Origin is read as last
+fetched — the list fetches nothing. It exits 0 and changes nothing, even when the only answer is
+`no branches besides main`:
 
 ```
 SELECT A BRANCH:
-  feat/bay-picker     · no bay · tmux window "bay picker"
-  fix/stamp-scoping   · no bay
-  ideation/fleet-view · bay at /repo/.claude/worktrees/waybill-ideation-fleet-view
+  feat/bay-picker      · no bay · tmux window "bay picker"
+  fix/stamp-scoping    · no bay
+  feat/fleet-dashboard · remote
+  ideation/fleet-view  · bay at /repo/.claude/worktrees/waybill-ideation-fleet-view
 
   waybill bay <branch>
 ```
+
+`waybill bay` on a `remote` branch fetches, then checks it out from `origin/<branch>` with tracking
+set, so its pushed commits come with it; only a branch origin does not have is cut from the trunk.
 
 The list is ordered by what your terminal says you are working on. A branch the **tmux window**
 names comes first, then branches named in your recent **shell history** (`git checkout -b`,

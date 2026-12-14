@@ -147,6 +147,22 @@ export function localBranches(cwd) {
 }
 
 /**
+ * Every branch origin has, as this clone last saw it, by its name on origin — `feat/x`, not
+ * `origin/feat/x` — sorted by ref name like {@link localBranches}.
+ *
+ * Nothing is fetched: these are the remote-tracking refs already on disk, so the answer is as fresh
+ * as the last fetch and costs no network round-trip. `origin/HEAD` is left out, being a pointer to
+ * one of the others rather than a branch of its own.
+ *
+ * @param {string} cwd
+ * @returns {string[]} empty outside a repository, or in one with no origin
+ */
+export function remoteBranches(cwd) {
+  const listing = tryGit(cwd, ['for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin/']);
+  return listing ? listing.split('\n').filter((branch) => branch !== '' && branch !== 'HEAD') : [];
+}
+
+/**
  * Whether git would accept `name` as a new branch — the same check `openBay` makes before it
  * mutates anything, asked here as a query so a *suggested* name is never one `bay` then refuses.
  *

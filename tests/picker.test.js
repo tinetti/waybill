@@ -19,9 +19,9 @@ const QUIET = { tmux: null, history: [] };
  */
 function candidates() {
   return [
-    { branch: 'feat/session-handover', bay: null },
-    { branch: 'fix/stamp_scoping', bay: null },
-    { branch: 'ideation/fleet-view', bay: '/repo/.claude/worktrees/repo-ideation-fleet-view' },
+    { branch: 'feat/session-handover', bay: null, remote: false },
+    { branch: 'fix/stamp_scoping', bay: null, remote: false },
+    { branch: 'ideation/fleet-view', bay: '/repo/.claude/worktrees/repo-ideation-fleet-view', remote: false },
   ];
 }
 
@@ -157,6 +157,7 @@ describe('rankBranches', () => {
     assert.deepEqual(rows[0], {
       branch: 'feat/bay-picker',
       bay: null,
+      remote: false,
       isNew: true,
       reason: 'tmux window "Bay Picker"',
     });
@@ -188,6 +189,20 @@ describe('rankBranches', () => {
     }
   });
 
+  it('promotes a branch only origin has when the window names it, rather than suggesting it as new', () => {
+    const remote = [...candidates(), { branch: 'feat/fleet-dashboard', bay: null, remote: true }];
+    const rows = rankBranches(remote, { tmux: tmux({ window: 'fleet-dashboard' }), history: [] }, ANY_REF);
+
+    assert.deepEqual(rows[0], {
+      branch: 'feat/fleet-dashboard',
+      bay: null,
+      remote: true,
+      isNew: false,
+      reason: 'tmux window "fleet-dashboard"',
+    });
+    assert.equal(rows.some((row) => row.isNew), false);
+  });
+
   it('refuses a suggestion git would not accept as a branch name', () => {
     const options = { ...ANY_REF, isValidBranch: (name) => name !== 'feat/bay-picker' };
     const rows = rankBranches(candidates(), { tmux: tmux({ window: 'bay-picker' }), history: [] }, options);
@@ -206,9 +221,9 @@ describe('bayCandidates', () => {
     git(repo, ['branch', 'feat/b-no-bay']);
 
     assert.deepEqual(bayCandidates(repo), [
-      { branch: 'feat/b-no-bay', bay: null },
-      { branch: 'feat/z-no-bay', bay: null },
-      { branch: 'feat/a-with-bay', bay },
+      { branch: 'feat/b-no-bay', bay: null, remote: false },
+      { branch: 'feat/z-no-bay', bay: null, remote: false },
+      { branch: 'feat/a-with-bay', bay, remote: false },
     ]);
   });
 
@@ -224,7 +239,7 @@ describe('bayCandidates', () => {
     const bay = addWorktree(repo, 'feat/gone');
     fs.rmSync(bay, { recursive: true, force: true });
 
-    assert.deepEqual(bayCandidates(repo), [{ branch: 'feat/gone', bay: null }]);
+    assert.deepEqual(bayCandidates(repo), [{ branch: 'feat/gone', bay: null, remote: false }]);
   });
 
   it('leaves out a branch the main checkout has checked out — git will not give it a bay', () => {
@@ -232,11 +247,36 @@ describe('bayCandidates', () => {
     git(repo, ['branch', 'feat/other']);
     git(repo, ['checkout', '-b', 'feat/here']);
 
-    assert.deepEqual(bayCandidates(repo), [{ branch: 'feat/other', bay: null }]);
+    assert.deepEqual(bayCandidates(repo), [{ branch: 'feat/other', bay: null, remote: false }]);
   });
 
   it('is empty in a repository with only its trunk', () => {
     assert.deepEqual(bayCandidates(createRepo()), []);
+  });
+
+  it('lists a branch only origin has after the local ones without a bay, and before the bays', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const bay = addWorktree(repo, 'feat/a-with-bay');
+    git(repo, ['branch', 'feat/no-bay']);
+    git(repo, ['branch', 'feat/fleet-dashboard']);
+    // Pushed and then deleted locally: origin has it, this clone does not. `feat/no-bay` is on
+    // origin too, and must still be listed once, as the local branch it is.
+    git(repo, ['push', 'origin', 'feat/fleet-dashboard', 'feat/no-bay', 'feat/a-with-bay']);
+    git(repo, ['branch', '-D', 'feat/fleet-dashboard']);
+
+    assert.deepEqual(bayCandidates(repo), [
+      { branch: 'feat/no-bay', bay: null, remote: false },
+      { branch: 'feat/fleet-dashboard', bay: null, remote: true },
+      { branch: 'feat/a-with-bay', bay, remote: false },
+    ]);
+  });
+
+  it('never lists origin/HEAD or the trunk as a remote-only branch', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['checkout', '-b', 'feat/here']);
+    git(repo, ['branch', '-D', 'main']);
+
+    assert.deepEqual(bayCandidates(repo), []);
   });
 });
 
