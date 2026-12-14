@@ -276,7 +276,10 @@ describe('waybill doctor — the gaps, each with its remediation', () => {
   it('reports a missing openspec, naming the silent fallback and the install', () => {
     const config = configDirFixture();
     const { code, out } = cli(['doctor'], {
-      path: [ghStub(), glabStub(), path.dirname(process.execPath), pathWithout('openspec')].join(path.delimiter),
+      // No `path.dirname(process.execPath)` here: under nvm (or any npm-global prefix) the running
+      // node's directory also holds a globally installed `openspec`, and re-adding it undoes the
+      // `pathWithout`. Doctor never spawns `node`, so nothing needs it on PATH.
+      path: [ghStub(), glabStub(), pathWithout('openspec')].join(path.delimiter),
       env: { CLAUDE_CONFIG_DIR: config, HOME: tempRoot() },
     });
 
