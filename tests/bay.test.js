@@ -273,6 +273,46 @@ describe('openBay is idempotent', () => {
   });
 });
 
+describe('openBay adopts a worktree that already holds the branch, wherever it is', () => {
+  // The bottlebook shape: the date stays in the branch but not in the directory, and the worktree
+  // was made by hand or by `gwt`, so it is nowhere near the path `resolveBayPath` would derive.
+  it('reports a dated, slashed branch at .worktrees/<type>_<slug> as its bay and creates nothing', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const existing = path.join(repo, '.worktrees', 'feat_bar-tab');
+    git(repo, ['worktree', 'add', '-b', '2026-11-25/feat/bar-tab', existing]);
+    const before = worktreeCount(repo);
+
+    const result = openBay('2026-11-25/feat/bar-tab', { cwd: repo });
+
+    assert.deepEqual(result, { path: existing, created: false, branchCreated: false, base: null });
+    assert.equal(worktreeCount(repo), before);
+    assert.equal(fs.existsSync(defaultBayPath(repo, '2026-11-25/feat/bar-tab')), false);
+  });
+
+  it('adopts one outside the checkout too, the way bay --list and the fleet already count it', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const sibling = path.join(tempRoot(), 'elsewhere-feat-thing');
+    git(repo, ['worktree', 'add', '-b', 'feat/thing', sibling]);
+
+    const result = openBay('feat/thing', { cwd: repo });
+
+    assert.equal(result.path, fs.realpathSync(sibling));
+    assert.equal(result.created, false);
+  });
+
+  it('names the prune remedy when the worktree holding the branch is gone from disk', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const existing = path.join(repo, '.worktrees', 'feat_gone');
+    git(repo, ['worktree', 'add', '-b', 'feat/gone', existing]);
+    fs.rmSync(existing, { recursive: true, force: true });
+
+    assert.throws(
+      () => openBay('feat/gone', { cwd: repo }),
+      (error) => error instanceof BayError && /prune/.test(error.message) && error.message.includes(existing),
+    );
+  });
+});
+
 describe('openBay refuses what git would only half-explain', () => {
   it('names the remedy for a repository with no commits instead of creating an orphan', () => {
     const repo = createRepo({ commit: false });

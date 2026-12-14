@@ -177,6 +177,9 @@ function resolves(cwd, ref) {
  * and it works in a repository with no remote. The path derivation is not re-done here — inference
  * needs the same convention, so it lives in {@link resolveBayPath} and is consumed.
  *
+ * A branch some linked worktree already holds is reported at that worktree, not the derived path:
+ * the configured path says where a bay is *cut*, not where one must be to count.
+ *
  * The one thing deliberately *not* ported is `gwt`'s trailing `cd`: a tool-invoked shell cannot
  * change the operator's directory, so the path is returned and the CLI prints it instead.
  *
@@ -230,12 +233,27 @@ export function openBay(branch, opts) {
     );
   }
 
-  // Includes the main checkout, which is the likeliest case of all: standing on the feature branch
-  // and asking for its bay. git's own message names the path but not the way out.
-  const elsewhere = registered.find((record) => record.branch === branch);
-  if (elsewhere) {
+  // A linked worktree that already holds the branch *is* its bay, wherever it lives — the rule
+  // `bay --list` (picker.js) and the fleet already apply. Worktrees made by hand or by `gwt` rarely
+  // sit at the derived path, and refusing them would refuse a branch the menu just offered.
+  const [main, ...linked] = registered;
+  const holder = linked.find((record) => record.branch === branch);
+  if (holder) {
+    if (holder.prunable || !fs.existsSync(holder.path)) {
+      throw new BayError(
+        `${holder.path} is registered as \`${branch}\`'s worktree but is not on disk — ` +
+          'run `git worktree prune` and try again',
+      );
+    }
+    return { path: holder.path, created: false, branchCreated: false, base: null };
+  }
+
+  // Standing on the feature branch in the main checkout and asking for its bay: the likeliest real
+  // conflict, and the one case `bay --list` never offers. git's own message names the path but not
+  // the way out.
+  if (main?.branch === branch) {
     throw new BayError(
-      `\`${branch}\` is already checked out at ${elsewhere.path} — switch that checkout to another ` +
+      `\`${branch}\` is already checked out at ${main.path} — switch that checkout to another ` +
         'branch first, or start a differently named branch',
     );
   }
