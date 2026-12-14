@@ -117,7 +117,8 @@ protect yet. Do not show that block; ask instead, in these three steps.
 - **`SELECT A BRANCH:`** — call `AskUserQuestion` with one question, "Which branch should get a
   bay?", and one option per listed branch, **in the order listed** and at most the first four. The
   label is the branch name exactly as printed. The description is `no bay yet — cuts one` for a row
-  marked `no bay`, `new branch — cuts it and its bay` for a row marked `new`, and
+  marked `no bay`, `new branch — cuts it and its bay` for a row marked `new`,
+  `on origin only — checks it out and cuts its bay` for a row marked `remote`, and
   `bay exists — prints its waybill` for a row marked `bay at …`. If the **first** row carries a
   reason after its status (`· tmux window "…"`, `· shell history`, and so on), append
   ` (Recommended)` to that one label, and only that one: the reason is the CLI saying why it ranked

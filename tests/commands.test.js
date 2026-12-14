@@ -566,6 +566,26 @@ describe('`/waybill:bay` with and without a branch', () => {
     assert.match(source, /\*\*verbatim\*\*/, 'commands/bay.md no longer states the verbatim rule');
   });
 
+  it('gives the branch menu a description for every status a row can carry', () => {
+    // Taken from the renderer, so a new status cannot ship without the prompt knowing what to say.
+    const rows = [
+      { branch: 'feat/a', bay: null, remote: false, isNew: false, reason: null },
+      { branch: 'feat/b', bay: null, remote: false, isNew: true, reason: null },
+      { branch: 'feat/c', bay: null, remote: true, isNew: false, reason: null },
+    ];
+    const statuses = renderBaySelect('main', rows)
+      .split('\n')
+      .filter((line) => line.includes(' · '))
+      .map((line) => line.split(' · ')[1]);
+
+    const source = fs.readFileSync(path.join(COMMANDS, 'bay.md'), 'utf8');
+    for (const status of statuses) {
+      // Markdown wraps anywhere, so the words may be split across lines.
+      const marked = new RegExp(`row\\s+marked\\s+\`${status.replace(/ /g, '\\s+')}\``);
+      assert.match(source, marked, `commands/bay.md does not describe \`${status}\``);
+    }
+  });
+
   it('declares on `bay`\'s allowed-tools line what it asks with, moves with and invokes with, and nothing beyond', () => {
     // `Skill` and `SlashCommand` by name as well as in the list: without them a "yes" to the brief
     // prompt does nothing, silently, on the one handoff that carries the brainstorm.
