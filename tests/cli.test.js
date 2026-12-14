@@ -736,6 +736,18 @@ describe('waybill bay', () => {
     assert.match(result.out, /✓ bay/);
   });
 
+  it('checks out a branch only origin has, from origin, tracking it', () => {
+    const { repo, tip } = remoteOnly();
+
+    const result = cli(['bay', 'feat/fleet-dashboard'], repo);
+    const target = defaultBayPath(repo, 'feat/fleet-dashboard');
+
+    assert.equal(result.code, 0, result.err);
+    assert.ok(result.out.startsWith(`bay created at ${target}\n`));
+    assert.equal(git(target, ['rev-parse', 'HEAD']), tip);
+    assert.equal(git(target, ['rev-parse', '--abbrev-ref', '@{upstream}']), 'origin/feat/fleet-dashboard');
+  });
+
   it('is a clean no-op on a second run, and still prints the waybill', () => {
     const repo = createRepo({ remote: true, originHead: true });
     cli(['bay', 'feat/demo'], repo);

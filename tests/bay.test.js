@@ -96,6 +96,73 @@ describe('openBay creates the branch and its bay', () => {
   });
 });
 
+describe('openBay checks out a branch only origin has', () => {
+  /**
+   * A repository whose origin has `feat/remote` one commit ahead of the trunk, pushed from a second
+   * clone, so this clone has never fetched it — the fetch `openBay` makes is what reveals it.
+   *
+   * @returns {{repo:string, tip:string}}
+   */
+  function pushedElsewhere() {
+    const repo = createRepo({ remote: true, originHead: true });
+    const other = path.join(tempRoot(), 'other');
+    git(path.dirname(other), ['clone', path.join(path.dirname(repo), 'repo-origin.git'), other]);
+    git(other, ['checkout', '-b', 'feat/remote']);
+    writeFile(path.join(other, 'remote.txt'), 'pushed from elsewhere\n');
+    git(other, ['add', 'remote.txt']);
+    git(other, ['commit', '-m', 'remote work']);
+    git(other, ['push', 'origin', 'feat/remote']);
+    return { repo, tip: git(other, ['rev-parse', 'HEAD']) };
+  }
+
+  it('fetches first, then cuts the local branch from origin/<branch>, keeping its commits', () => {
+    const { repo, tip } = pushedElsewhere();
+
+    const result = openBay('feat/remote', { cwd: repo });
+
+    assert.equal(result.created, true);
+    assert.equal(result.branchCreated, true);
+    assert.equal(result.base, 'origin/feat/remote');
+    assert.equal(git(result.path, ['rev-parse', 'HEAD']), tip);
+  });
+
+  it('tracks origin/<branch>, so `git pull` and `git push` there go where the branch came from', () => {
+    const { repo } = pushedElsewhere();
+
+    const result = openBay('feat/remote', { cwd: repo });
+
+    assert.equal(git(result.path, ['config', '--get', 'branch.feat/remote.remote']), 'origin');
+    assert.equal(git(result.path, ['config', '--get', 'branch.feat/remote.merge']), 'refs/heads/feat/remote');
+  });
+
+  it('picks up a branch that was pushed and then deleted locally', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['checkout', '-b', 'feat/pushed']);
+    writeFile(path.join(repo, 'pushed.txt'), 'pushed\n');
+    git(repo, ['add', 'pushed.txt']);
+    git(repo, ['commit', '-m', 'pushed work']);
+    git(repo, ['push', 'origin', 'feat/pushed']);
+    const tip = git(repo, ['rev-parse', 'HEAD']);
+    git(repo, ['checkout', 'main']);
+    git(repo, ['branch', '-D', 'feat/pushed']);
+
+    const result = openBay('feat/pushed', { cwd: repo });
+
+    assert.equal(git(result.path, ['rev-parse', 'HEAD']), tip);
+    assert.equal(git(result.path, ['config', '--get', 'branch.feat/pushed.remote']), 'origin');
+  });
+
+  it('cuts a new, untracked branch instead when an explicit base is given', () => {
+    const { repo } = pushedElsewhere();
+
+    const result = openBay('feat/remote', { cwd: repo, base: 'HEAD' });
+
+    assert.equal(result.base, 'HEAD');
+    assert.equal(git(result.path, ['rev-parse', 'HEAD']), git(repo, ['rev-parse', 'HEAD']));
+    assert.equal(git(result.path, ['config', '--default', '', '--get', 'branch.feat/remote.remote']), '');
+  });
+});
+
 describe('openBay base selection', () => {
   it('falls back to HEAD and attempts no fetch when the repository has no origin', () => {
     const repo = createRepo({ remote: false });
