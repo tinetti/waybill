@@ -1,6 +1,6 @@
-ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
+ENTER BAY: /repo/.worktrees/waybill/feat-thing
 
-RUN: /spec:propose Brief: /repo/.claude/worktrees/waybill-feat-thing/.waybill/handoff/specify.html (read first) · branch feat/thing · bay /repo/.claude/worktrees/waybill-feat-thing · ideation docs/ideation/thing · next after this session: execute
+RUN: /spec:propose Brief: /repo/.worktrees/waybill/feat-thing/.waybill/handoff/specify.html (read first) · branch feat/thing · bay /repo/.worktrees/waybill/feat-thing · ideation docs/ideation/thing · next after this session: execute
 
 ```text
 feat/thing · leg 3 of 6 (specify)

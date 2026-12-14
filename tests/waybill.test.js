@@ -80,7 +80,7 @@ function state(overrides = {}) {
 }
 
 /** A fixed literal, because a bay under the temp root would differ on every run. */
-const BAY = '/repo/.claude/worktrees/waybill-feat-session-handover';
+const BAY = '/repo/.worktrees/waybill/feat-session-handover';
 
 /**
  * Three synthetic dockets, the shape `fleet(cwd, bookings)` returns.
@@ -100,7 +100,7 @@ function dockets() {
     },
     {
       branch: 'fix/stamp-scoping',
-      path: '/repo/.claude/worktrees/waybill-fix-stamp-scoping',
+      path: '/repo/.worktrees/waybill/fix-stamp-scoping',
       state: state({
         branch: 'fix/stamp-scoping',
         leg: 'execute',
@@ -111,7 +111,7 @@ function dockets() {
     },
     {
       branch: 'feat/fleet-view',
-      path: '/repo/.claude/worktrees/waybill-feat-fleet-view',
+      path: '/repo/.worktrees/waybill/feat-fleet-view',
       state: state({ branch: 'feat/fleet-view', leg: 'ideate', index: 2, completed: ['bay'] }),
     },
   ];
@@ -165,10 +165,15 @@ describe('renderWaybill golden output', () => {
     writeFile(path.join(elsewhere, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
     writeFile(path.join(elsewhere, 'openspec', 'changes', CHANGE_ID, 'tasks.md'), '- [x] a\n- [x] b\n');
 
-    // `'open'`, because "every leg complete" now includes a leg that asks the forge: with nothing
-    // open for the branch the walk would honestly stop at `review` and this case would not exist.
-    const result = resolve(elsewhere, 'open');
-    assert.equal(result.leg, null);
+    // `'open'`, because "every leg complete" includes a leg that asks the forge: with nothing open
+    // for the branch the walk would honestly stop at `review`.
+    //
+    // A docket's own repository can no longer reach this state — cleanup is done only once no
+    // worktree holds the branch, and inference is run from inside one — so the walk is resolved up
+    // to cleanup and that last leg marked done by hand. The renderer's contract for it still stands.
+    const held = resolve(elsewhere, 'open');
+    assert.equal(held.leg, 'cleanup');
+    const result = { ...held, leg: null, index: LEGS.length, completed: LEGS.map((leg) => leg.id), booking: undefined };
     assertGolden(GOLDEN, 'complete', renderWaybill(result, CLEAN));
   });
 
@@ -232,7 +237,7 @@ const executeState = () =>
   });
 
 /** The keyed goldens render a `feat/thing` state, so the bay they enter is `feat/thing`'s. */
-const THING_BAY = '/repo/.claude/worktrees/waybill-feat-thing';
+const THING_BAY = '/repo/.worktrees/waybill/feat-thing';
 
 describe('renderWaybillMarkdown keyed lines', () => {
   it('exports the literals commands/next.md keys on', () => {
@@ -650,7 +655,7 @@ function branchRows() {
   return [
     { branch: 'feat/session-handover', bay: null, isNew: false, reason: 'tmux window "session-handover"' },
     { branch: 'fix/stamp-scoping', bay: null, isNew: false, reason: null },
-    { branch: 'ideation/fleet-view', bay: '/repo/.claude/worktrees/waybill-ideation-fleet-view', isNew: false, reason: null },
+    { branch: 'ideation/fleet-view', bay: '/repo/.worktrees/waybill/ideation-fleet-view', isNew: false, reason: null },
   ];
 }
 

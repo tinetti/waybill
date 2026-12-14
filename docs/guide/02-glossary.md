@@ -23,7 +23,7 @@ checked out.
 Every docket gets its own loading bay. Nobody works on the main floor.
 
 **Literally:** the docket's own git worktree, so the main checkout is never touched. By default it
-lives at `.claude/worktrees/<checkout>-<branch>` inside the main checkout.
+lives at `.worktrees/<repo>/<branch slug>` inside the main checkout — Herdr's worktree layout.
 
 ### leg
 

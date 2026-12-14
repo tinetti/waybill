@@ -3,7 +3,7 @@ feat/session-handover · leg 3 of 6 (specify)
   ▶ specify
 
 IN BAY:
-  cd /repo/.claude/worktrees/waybill-feat-session-handover
+  cd /repo/.worktrees/waybill/feat-session-handover
 
 NEXT:
 /clear

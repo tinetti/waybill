@@ -21,7 +21,7 @@ function candidates() {
   return [
     { branch: 'feat/session-handover', bay: null },
     { branch: 'fix/stamp_scoping', bay: null },
-    { branch: 'ideation/fleet-view', bay: '/repo/.claude/worktrees/repo-ideation-fleet-view' },
+    { branch: 'ideation/fleet-view', bay: '/repo/.worktrees/repo/ideation-fleet-view' },
   ];
 }
 

@@ -79,7 +79,7 @@ describe('openBay creates the branch and its bay', () => {
 
     const result = openBay('feat/a/b', { cwd: repo });
 
-    assert.equal(path.basename(result.path), `${path.basename(repo)}-feat-a-b`);
+    assert.equal(path.basename(result.path), 'feat-a-b');
     assert.equal(git(result.path, ['symbolic-ref', '--short', 'HEAD']), 'feat/a/b');
   });
 
@@ -273,14 +273,23 @@ describe('openBay refuses what git would only half-explain', () => {
 });
 
 describe('openBay honours the configured bay directory', () => {
-  it('reproduces the old sibling convention when waybill.baydir is `..`', () => {
+  it('puts the bay straight inside the main checkout when waybill.baydir is `..`', () => {
     const repo = createRepo({ remote: true, originHead: true });
     git(repo, ['config', 'waybill.baydir', '..']);
 
     const result = openBay('feat/demo', { cwd: repo });
 
-    assert.equal(result.path, path.join(path.dirname(repo), `${path.basename(repo)}-feat-demo`));
+    assert.equal(result.path, path.join(repo, 'feat-demo'));
     assert.equal(git(result.path, ['symbolic-ref', '--short', 'HEAD']), 'feat/demo');
+  });
+
+  it('creates the nested <repo> directory under the container', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+
+    const result = openBay('feat/demo', { cwd: repo });
+
+    assert.equal(result.path, path.join(repo, '.worktrees', path.basename(repo), 'feat-demo'));
+    assert.equal(fs.existsSync(result.path), true);
   });
 
   it('lets an explicit bayDir win over the environment, and creates the container on the way', () => {
@@ -290,7 +299,7 @@ describe('openBay honours the configured bay directory', () => {
       openBay('feat/demo', { cwd: repo, bayDir: 'from-caller' }),
     );
 
-    assert.equal(result.path, path.join(repo, 'from-caller', `${path.basename(repo)}-feat-demo`));
+    assert.equal(result.path, path.join(repo, 'from-caller', path.basename(repo), 'feat-demo'));
     assert.equal(fs.existsSync(result.path), true);
     assert.equal(fs.existsSync(path.join(repo, 'from-env')), false);
   });
@@ -301,7 +310,7 @@ describe('openBay honours the configured bay directory', () => {
 
     const result = withEnv({ WAYBILL_BAY_DIR: elsewhere }, () => openBay('feat/demo', { cwd: repo }));
 
-    assert.equal(result.path, path.join(elsewhere, `${path.basename(repo)}-feat-demo`));
+    assert.equal(result.path, path.join(elsewhere, path.basename(repo), 'feat-demo'));
   });
 });
 
@@ -316,7 +325,7 @@ describe('openBay keeps a bay inside the checkout out of the way', () => {
 
     assert.equal(git(repo, ['status', '--short']), '', 'the bay showed up as untracked');
     assert.equal(fs.existsSync(path.join(repo, '.gitignore')), false, 'wrote to the host repo');
-    assert.match(fs.readFileSync(exclude(repo), 'utf8'), /^\/\.claude\/worktrees\/$/m);
+    assert.match(fs.readFileSync(exclude(repo), 'utf8'), /^\/\.worktrees\/$/m);
   });
 
   it('appends the line once however many times bay is run', () => {
@@ -328,7 +337,7 @@ describe('openBay keeps a bay inside the checkout out of the way', () => {
     const matches = fs
       .readFileSync(exclude(repo), 'utf8')
       .split('\n')
-      .filter((line) => line.trim() === '/.claude/worktrees/');
+      .filter((line) => line.trim() === '/.worktrees/');
     assert.equal(matches.length, 1);
   });
 
@@ -339,17 +348,51 @@ describe('openBay keeps a bay inside the checkout out of the way', () => {
 
     openBay('feat/other', { cwd: created.path });
 
-    assert.match(fs.readFileSync(exclude(repo), 'utf8'), /^\/\.claude\/worktrees\/$/m);
+    assert.match(fs.readFileSync(exclude(repo), 'utf8'), /^\/\.worktrees\/$/m);
   });
 
   it('leaves the exclude file untouched when the container is outside the checkout', () => {
     const repo = createRepo({ remote: true, originHead: true });
-    git(repo, ['config', 'waybill.baydir', '..']);
+    git(repo, ['config', 'waybill.baydir', tempRoot()]);
     const before = fs.readFileSync(exclude(repo), 'utf8');
 
     openBay('feat/demo', { cwd: repo });
 
     assert.equal(fs.readFileSync(exclude(repo), 'utf8'), before);
+  });
+
+  it('excludes the bay itself when `..` makes the repo directory the main checkout', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['config', 'waybill.baydir', '..']);
+
+    openBay('feat/demo', { cwd: repo });
+
+    assert.match(fs.readFileSync(exclude(repo), 'utf8'), /^\/feat-demo\/$/m);
+    assert.equal(git(repo, ['status', '--short']), '', 'the bay showed up as untracked');
+  });
+
+  it('excludes a nested container as given, not its top-level directory', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['config', 'waybill.baydir', '.claude/worktrees']);
+
+    openBay('feat/demo', { cwd: repo });
+
+    const lines = fs.readFileSync(exclude(repo), 'utf8').split('\n');
+    assert.ok(lines.includes('/.claude/worktrees/'));
+    assert.ok(!lines.includes('/.claude/'));
+  });
+});
+
+describe('openBay finds a bay already cut somewhere else', () => {
+  it('returns a bay at the legacy .claude/worktrees path rather than cutting a second one', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const legacy = path.join(repo, '.claude', 'worktrees', `${path.basename(repo)}-feat-demo`);
+    git(repo, ['worktree', 'add', '--no-track', '-b', 'feat/demo', legacy]);
+
+    const result = openBay('feat/demo', { cwd: repo });
+
+    assert.deepEqual(result, { path: legacy, created: false, branchCreated: false, base: null });
+    assert.equal(fs.existsSync(defaultBayPath(repo, 'feat/demo')), false);
   });
 });
 

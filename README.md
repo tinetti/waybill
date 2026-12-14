@@ -209,7 +209,7 @@ exits 0 and changes nothing, even when the only answer is `no branches besides m
 SELECT A BRANCH:
   feat/bay-picker     · no bay · tmux window "bay picker"
   fix/stamp-scoping   · no bay
-  ideation/fleet-view · bay at /repo/.claude/worktrees/waybill-ideation-fleet-view
+  ideation/fleet-view · bay at /repo/.worktrees/waybill/ideation-fleet-view
 
   waybill bay <branch>
 ```
@@ -266,11 +266,17 @@ next leg takes none. A leg without a `brief:` key prints exactly what it printed
 
 ### Where bays live
 
-A bay is a git worktree, and by default it goes in `.claude/worktrees/` inside the main checkout —
-`<main>/.claude/worktrees/<checkout>-<branch>`, with every `/` in the branch name flattened to `-`.
-Waybill adds that directory to `.git/info/exclude` on the first `bay`, never to the tracked
-`.gitignore`: the host repository's ignore file belongs to the host, and a nested worktree that is
-not ignored is staged as an embedded repository by `git add -A`.
+A bay is a git worktree, and by default it goes in `.worktrees/` inside the main checkout —
+`<main>/.worktrees/<repo>/<branch slug>`. `<repo>` is the main checkout's directory name (for a
+`<project>/.bare` layout, the project's), and the slug is the branch name with every run of
+characters other than letters, digits, `.`, `_` and `-` turned into a single `-`: `feat/thing`
+becomes `feat-thing`. Waybill adds `/.worktrees/` to `.git/info/exclude` on the first `bay`, never
+to the tracked `.gitignore`: the host repository's ignore file belongs to the host, and a nested
+worktree that is not ignored is staged as an embedded repository by `git add -A`.
+
+The layout is Herdr's worktree convention, `<container>/<repo>/<slug>`, ported
+exactly — slug rule included. Inside the checkout the `<repo>` level is redundant; it is kept so
+that changing only the container lands a bay exactly where Herdr would put the same worktree.
 
 Point it somewhere else, in order of precedence:
 
@@ -278,13 +284,19 @@ Point it somewhere else, in order of precedence:
 | --- | --- |
 | `--bay-dir <path>` on `bay` | `waybill bay feat/thing --bay-dir ../bays` |
 | `WAYBILL_BAY_DIR` | `WAYBILL_BAY_DIR=~/bays waybill bay feat/thing` |
-| `git config waybill.baydir` | `git config waybill.baydir ..` |
+| `git config waybill.baydir` | `git config --global waybill.baydir ~/.herdr/worktrees` |
 
 An absolute path is the container directory as it stands; a relative one resolves against the main
-checkout, not your current directory. The directory *name* inside the container never changes, so
-`git config waybill.baydir ..` reproduces the sibling layout — `<checkout>-<branch>` next to the
-main checkout — exactly. A container outside the checkout is left out of `.git/info/exclude`, since
-there is nothing there for git to notice.
+checkout, not your current directory. `git config --global waybill.baydir ~/.herdr/worktrees` shares
+Herdr's own container, so `waybill bay feat/thing` in `~/src/waybill` cuts
+`~/.herdr/worktrees/waybill/feat-thing` — the worktree Herdr's dialog would open for that branch.
+A container outside the checkout is left out of `.git/info/exclude`, since there is nothing there
+for git to notice.
+
+Bays cut before this layout — at `.claude/worktrees/<checkout>-<branch>`, or anywhere else by hand —
+keep working. Waybill asks `git worktree list` which worktree has the branch checked out before it
+derives a path, so an existing bay still counts as the docket's bay, `bay` and `next` hand back its
+real path rather than cutting a second one, and the cleanup leg stays open until it is removed.
 
 ## Prerequisites
 

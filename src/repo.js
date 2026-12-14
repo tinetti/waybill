@@ -158,8 +158,11 @@ export function isValidBranch(cwd, name) {
   return tryGit(cwd, ['check-ref-format', '--branch', name]) !== null;
 }
 
-/** Where bays go when nothing says otherwise: inside the main checkout, beside the other tooling. */
-const DEFAULT_BAY_DIR = '.claude/worktrees';
+/**
+ * Where bays go when nothing says otherwise: inside the main checkout, under the same container
+ * name Herdr's worktree mod uses, and excluded from git through `.git/info/exclude`.
+ */
+const DEFAULT_BAY_DIR = '.worktrees';
 
 /**
  * The directory bays are created in, as configured — an absolute path, or one relative to the main
@@ -183,12 +186,61 @@ function configuredBayDir(cwd, override) {
 }
 
 /**
- * Where a branch's bay lives: the configured container directory, holding a directory named for the
- * main checkout and the branch, with every `/` flattened to `-`.
+ * A branch name as a single directory name — a port of Herdr's worktree `slug`, kept exact so a
+ * bay and a Herdr worktree for the same branch get the same folder.
  *
- * The name keeps `gwt`'s shape (git.zsh:267-288) even though the container no longer has to be the
- * parent directory, and that is the point: `waybill.baydir=..` reproduces the sibling paths `gwt`
- * produced, exactly, so the old convention is a setting rather than a thing that was taken away.
+ * Every run of anything but letters, marks, digits, `.`, `_` and `-` becomes one `-`, after NFC
+ * normalisation; leading and trailing dashes are trimmed. A name with nothing left (`///`) falls
+ * back to an FNV-1a hash of the original, so two symbol-only branches do not share a folder.
+ *
+ * @param {string} branch
+ * @returns {string}
+ */
+export function branchSlug(branch) {
+  const normalized = branch.normalize('NFC');
+  const name = normalized.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '');
+  if (name) return name;
+  let hash = 2166136261;
+  for (const char of normalized) hash = Math.imul(hash ^ /** @type {number} */ (char.codePointAt(0)), 16777619);
+  return `branch-${(hash >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+/**
+ * A repository's name, from its common git dir — Herdr's rule: the main checkout's directory, or,
+ * for a bare repository kept beside its worktrees as `<project>/.bare`, the project's.
+ *
+ * @param {string} commonDir absolute `git rev-parse --git-common-dir`
+ * @returns {string}
+ */
+export function repoNameFromCommonDir(commonDir) {
+  const main = commonDir.endsWith('/.git') ? commonDir.slice(0, -'/.git'.length) : commonDir;
+  const parts = main.split('/');
+  return parts.at(-1) === '.bare' ? /** @type {string} */ (parts.at(-2)) : /** @type {string} */ (parts.at(-1));
+}
+
+/**
+ * The name bays of this repository are grouped under. Asked of the common git dir rather than of
+ * {@link mainCheckout}, because a `<project>/.bare` layout's first worktree is the bare directory.
+ *
+ * @param {string} cwd
+ * @returns {string}
+ * @throws {Error} when `cwd` is not inside a git repository
+ */
+export function repoName(cwd) {
+  const commonDir = tryGit(cwd, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
+  if (!commonDir) throw new Error(`not a git repository: ${cwd}`);
+  return repoNameFromCommonDir(commonDir);
+}
+
+/**
+ * Where a branch's bay lives: `<container>/<repo>/<slug(branch)>` — Herdr's worktree layout, so a
+ * container of `~/.herdr/worktrees` puts a bay exactly where Herdr would put the same worktree.
+ *
+ * With the default container inside the checkout the `<repo>` level is redundant, and kept anyway:
+ * one shape for every container is what makes pointing Waybill at Herdr's a setting, not a fork.
+ *
+ * This is where a bay *would* be cut. A bay that already exists — one cut under an older default,
+ * or by hand — is found by {@link existingBay}, and wins wherever a bay is reported.
  *
  * @param {string} branch
  * @param {string} cwd
@@ -200,7 +252,20 @@ export function resolveBayPath(branch, cwd, options = {}) {
   // `resolve` rather than `join`: an absolute setting is the container as it stands, and a relative
   // one is anchored to the main checkout rather than to whatever directory the operator is in.
   const container = path.resolve(main, configuredBayDir(cwd, options.bayDir));
-  return path.join(container, `${path.basename(main)}-${branch.replace(/\//g, '-')}`);
+  return path.join(container, repoName(cwd), branchSlug(branch));
+}
+
+/**
+ * The linked worktree that has `branch` checked out, wherever it is, or `null`. The main checkout
+ * is not a bay, and a registration whose directory is gone is not one either.
+ *
+ * @param {string} branch
+ * @param {string} cwd
+ * @returns {string|null}
+ */
+export function existingBay(branch, cwd) {
+  const [, ...linked] = listWorktrees(cwd);
+  return linked.find((record) => record.branch === branch && !record.prunable)?.path ?? null;
 }
 
 /**

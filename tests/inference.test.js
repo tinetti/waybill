@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { BOOKABLE_IDS, LEGS } from '../src/legs.js';
+import { BOOKABLE_IDS, LEGS, bayIsDone, cleanupIsDone } from '../src/legs.js';
 import { resolveLeg } from '../src/inference.js';
 import { executeProgress } from '../src/progress.js';
 import { BUILTIN_BOOKINGS, loadBookings } from '../src/bookings.js';
@@ -270,34 +270,25 @@ describe('resolveLeg', () => {
     assert.deepEqual(result.skipped, ['ideate']);
   });
 
-  it('falls off the end of the walk when every leg passes', () => {
+  it('holds at cleanup while a merged branch\'s bay is still checked out off the convention path', () => {
     const repo = createRepo({ remote: true, originHead: true });
 
-    // Registered off the `gwt` path on purpose: `bayIsDone` sees a linked worktree while
-    // `cleanupIsDone` sees nothing at the convention path, which is the one arrangement in which
-    // every leg can be complete at once (both stamps are convention-keyed by design).
+    // Registered off the convention path on purpose: both stamps ask git which worktree holds the
+    // branch, so a bay is a bay wherever it was cut, and a merged docket is not done while one stands.
     const elsewhere = path.join(tempRoot(), 'off-convention');
     git(repo, ['worktree', 'add', '--no-track', '-b', 'feat/thing', elsewhere]);
 
     // Left uncommitted, deliberately: committing these onto `feat/thing` would move its ref past
-    // `main`, and `isMerged` would then read false. Leaving them as untracked files in the bay's
-    // working tree keeps the branch ref identical to base (trivially merged) while still landing
-    // in `changedPaths`' untracked-file half — the one way a fully "landed" docket can still carry
-    // a diff worth stamping.
+    // `main`, and `isMerged` would then read false. Leaving them as untracked files keeps the
+    // branch trivially merged while every booking-owned leg still stamps off its papers.
     writeFile(path.join(elsewhere, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
     writeFile(path.join(elsewhere, 'openspec', 'changes', CHANGE_ID, 'tasks.md'), '- [x] a\n- [x] b\n');
 
     const result = resolve(elsewhere, undefined, 'open');
-    assert.equal(result.leg, null);
-    assert.equal(result.index, LEGS.length);
-    assert.deepEqual(result.completed, KNOWN_LEGS);
+    assert.equal(result.leg, 'cleanup');
+    assert.deepEqual(result.completed, KNOWN_LEGS.filter((id) => id !== 'cleanup'));
     assert.deepEqual(result.skipped, []);
-    assert.equal(result.booking, undefined);
-    assert.equal(result.progress, undefined);
     assert.deepEqual(result.warnings, []);
-
-    // `index` alone cannot tell this state from a current `cleanup` leg; `leg` is the discriminator.
-    assert.equal(resolve(cleanupFixture().dir, undefined, 'open').index, result.index);
   });
 
   it('resolves against the superproject when called from inside a submodule', () => {
@@ -719,5 +710,41 @@ describe('executeProgress', () => {
     it('falls back to the tasks list when the CLI hangs', () => {
       assert.equal(withStub('sleep 30').source, 'tasks-md');
     });
+  });
+});
+
+describe('a bay cut at the legacy .claude/worktrees path', () => {
+  /** @param {string} repo */
+  const legacyBay = (repo) => {
+    const legacy = path.join(repo, '.claude', 'worktrees', `${path.basename(repo)}-feat-thing`);
+    git(repo, ['worktree', 'add', '--no-track', '-b', 'feat/thing', legacy]);
+    return legacy;
+  };
+
+  it('still counts as the branch\'s bay, from the trunk as well as from inside it', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const legacy = legacyBay(repo);
+
+    const state = { cwd: repo, root: repo, branch: 'feat/thing', base: 'main', docketOpen: true, changed: null };
+    assert.equal(bayIsDone(state), true);
+    assert.equal(resolve(legacy).completed.includes('bay'), true);
+  });
+
+  it('keeps cleanup unstamped until it is removed', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const legacy = legacyBay(repo);
+    const state = { cwd: repo, root: repo, branch: 'feat/thing', base: 'main', docketOpen: true, changed: null };
+
+    assert.equal(cleanupIsDone(state), false);
+    git(repo, ['worktree', 'remove', legacy]);
+    assert.equal(cleanupIsDone(state), true);
+  });
+
+  it('does not count the main checkout as the branch\'s bay', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['checkout', '-b', 'feat/thing']);
+
+    const state = { cwd: repo, root: repo, branch: 'feat/thing', base: 'main', docketOpen: true, changed: null };
+    assert.equal(bayIsDone(state), false);
   });
 });

@@ -89,22 +89,28 @@ export function isInside(target, cwd) {
  * asked for rather than assumed: run from inside a bay, `--git-dir` would point at the linked
  * worktree's private directory, where nothing reads an exclude file.
  *
- * A container outside the checkout is git's business, not ours, and is left alone.
+ * What is excluded is the outermost of `<container>`, `<container>/<repo>` and the bay itself that
+ * lies strictly inside the checkout: `/.worktrees/` by default, and the bay alone when a container
+ * of `..` makes `<container>/<repo>` the checkout itself. A bay outside the checkout is git's
+ * business, not ours, and is left alone.
  *
  * Exported so anything creating a bay by hand can make the same guarantee.
  *
  * @param {string} cwd
- * @param {string} container the directory bays are created in
+ * @param {string} bay the bay's path, `<container>/<repo>/<slug>`
  * @returns {void}
  */
-export function ensureBayIgnored(cwd, container) {
-  let relative;
+export function ensureBayIgnored(cwd, bay) {
+  let main;
   try {
-    relative = path.relative(mainCheckout(cwd), container);
+    main = mainCheckout(cwd);
   } catch {
     return;
   }
-  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return;
+  const relative = [path.dirname(path.dirname(bay)), path.dirname(bay), bay]
+    .map((candidate) => path.relative(main, candidate))
+    .find((candidate) => candidate !== '' && !candidate.startsWith('..') && !path.isAbsolute(candidate));
+  if (relative === undefined) return;
 
   const commonDir = git(cwd, ['rev-parse', '--path-format=absolute', '--git-common-dir']);
   if (!commonDir.ok) return;
@@ -208,7 +214,7 @@ export function openBay(branch, opts) {
 
   // Before the idempotence guards rather than after the create: a second `bay` is exactly when an
   // exclude line someone dropped should come back, and it costs nothing when it is already there.
-  ensureBayIgnored(cwd, path.dirname(target));
+  ensureBayIgnored(cwd, target);
 
   // The operator ran it twice, or ran it where they already are. Neither is a mistake worth
   // punishing, and creating anything here would nest a worktree inside a worktree.
@@ -230,8 +236,14 @@ export function openBay(branch, opts) {
     );
   }
 
-  // Includes the main checkout, which is the likeliest case of all: standing on the feature branch
-  // and asking for its bay. git's own message names the path but not the way out.
+  // A bay already cut for this branch somewhere else — under the old `.claude/worktrees` default,
+  // or by hand — is this branch's bay. Cutting a second one is what git would refuse anyway.
+  const [, ...linked] = registered;
+  const existing = linked.find((record) => record.branch === branch && !record.prunable);
+  if (existing) return { path: existing.path, created: false, branchCreated: false, base: null };
+
+  // The main checkout, which is the likeliest case of all: standing on the feature branch and
+  // asking for its bay. git's own message names the path but not the way out.
   const elsewhere = registered.find((record) => record.branch === branch);
   if (elsewhere) {
     throw new BayError(

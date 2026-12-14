@@ -74,7 +74,7 @@ describe('fleet', () => {
 
     assert.deepEqual(
       fleet(repo).map((docket) => docket.path),
-      [path.join(repo, '.claude', 'worktrees', 'repo-feat-one')],
+      [path.join(repo, '.worktrees', 'repo', 'feat-one')],
     );
   });
 

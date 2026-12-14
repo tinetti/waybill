@@ -100,7 +100,7 @@ just talked through — the decision, what you ruled out and why — lives in th
 nowhere else. So above the waybill the counter prints a line like this:
 
 ```text
-BRIEF: ideate /repo/.claude/worktrees/repo-feat-thing/.waybill/handoff/ideate.html
+BRIEF: ideate /repo/.worktrees/repo/feat-thing/.waybill/handoff/ideate.html
 ```
 
 and `/waybill:bay` asks before it shows you anything: *Write the brief for `ideate` before you
@@ -108,7 +108,7 @@ and `/waybill:bay` asks before it shows you anything: *Write the brief for `idea
 what was said. Say skip and nothing is written. The waybill comes up either way.
 
 > **Plainly:** Waybill created the branch `feat/thing` and a git worktree for it, by default under
-> `.claude/worktrees/` in the main checkout, and printed the handover for leg 2. Because the ideate
+> `.worktrees/repo/` in the main checkout, and printed the handover for leg 2. Because the ideate
 > booking has a `brief` key and no brief existed yet, the markdown handover carried a `BRIEF:` line,
 > and the session offered to write `.waybill/handoff/ideate.html` in the new bay. Git ignores that
 > directory.
@@ -151,7 +151,7 @@ If you pasted `/waybill:next feat/thing/ideate`, the carrier doesn't start cold.
 handed this, and passes everything after the command to it:
 
 ```text
-RUN: /ideation:ideation Brief: /repo/.claude/worktrees/repo-feat-thing/.waybill/handoff/ideate.html (read first) · branch feat/thing · bay /repo/.claude/worktrees/repo-feat-thing · next after this session: specify
+RUN: /ideation:ideation Brief: /repo/.worktrees/repo/feat-thing/.waybill/handoff/ideate.html (read first) · branch feat/thing · bay /repo/.worktrees/repo/feat-thing · next after this session: specify
 ```
 
 The brief is the brainstorm, written down. The rest is what the counter already knew. Skipped the

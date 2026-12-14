@@ -164,11 +164,12 @@ Where bays go. The first one that is set wins:
 | --- | --- | --- |
 | 1 | `--bay-dir <path>` on `bay` | `waybill bay feat/thing --bay-dir ../bays` |
 | 2 | `WAYBILL_BAY_DIR` | `WAYBILL_BAY_DIR=~/bays waybill bay feat/thing` |
-| 3 | `git config waybill.baydir` | `git config waybill.baydir ..` |
-| 4 | the default | `.claude/worktrees` inside the main checkout |
+| 3 | `git config waybill.baydir` | `git config --global waybill.baydir ~/.herdr/worktrees` |
+| 4 | the default | `.worktrees` inside the main checkout |
 
-A relative path resolves against the main checkout, not the current directory. Each bay is named
-`<checkout>-<branch>` inside that directory. Details are in
+A relative path resolves against the main checkout, not the current directory. Each bay is
+`<repo>/<branch slug>` inside that directory, Herdr's layout; a bay that already exists for the
+branch elsewhere, such as one under the old `.claude/worktrees`, is used where it stands. Details are in
 [Where bays live](../../README.md#where-bays-live).
 
 Where overlay bookings come from. The first one that is set wins:

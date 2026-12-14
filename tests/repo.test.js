@@ -10,7 +10,10 @@ import {
   defaultBranch,
   hasRemote,
   inBay,
+  branchSlug,
   mainCheckout,
+  repoName,
+  repoNameFromCommonDir,
   resolveBayPath,
 } from '../src/repo.js';
 import { probeOpenspec } from '../src/openspec.js';
@@ -64,63 +67,118 @@ describe('mainCheckout', () => {
   });
 });
 
-describe('resolveBayPath', () => {
-  it('puts the bay under .claude/worktrees inside the main checkout by default', () => {
-    const repo = createRepo();
-    assert.equal(resolveBayPath('plain', repo), path.join(repo, '.claude', 'worktrees', 'repo-plain'));
+describe('branchSlug', () => {
+  // Expected values come from Herdr's own `slug` (herdr-app mods/worktree/main.js), run as-is:
+  // the point of the port is that both tools name the same branch's folder identically.
+  it('flattens each run of path and shell symbols to a single dash', () => {
+    assert.equal(branchSlug('feat/x'), 'feat-x');
+    assert.equal(branchSlug('feat/a/b'), 'feat-a-b');
+    assert.equal(branchSlug('feat/a//b'), 'feat-a-b');
+    assert.equal(branchSlug('a b~c^d:e'), 'a-b-c-d-e');
   });
 
-  it('replaces every slash in the branch name', () => {
+  it('keeps letters, marks, digits, dots, underscores and dashes, in any script', () => {
+    assert.equal(branchSlug('fix/ünïcødé-名前'), 'fix-ünïcødé-名前');
+    assert.equal(branchSlug('v1.2_rc-3'), 'v1.2_rc-3');
+  });
+
+  it('normalises to NFC first, so a decomposed name gets the composed folder', () => {
+    assert.equal(branchSlug('e\u0301t\u00e9'), '\u00e9t\u00e9');
+  });
+
+  it('trims leading and trailing dashes', () => {
+    assert.equal(branchSlug('-lead/trail-'), 'lead-trail');
+    assert.equal(branchSlug('@{x}'), 'x');
+  });
+
+  it('falls back to a hash of the name when nothing survives, so symbol-only names do not collide', () => {
+    assert.equal(branchSlug('///'), 'branch-1d37d324');
+    assert.equal(branchSlug('!!!'), 'branch-2d53a722');
+  });
+});
+
+describe('repoNameFromCommonDir', () => {
+  it('names a repository after its main checkout', () => {
+    assert.equal(repoNameFromCommonDir('/r/waybill/.git'), 'waybill');
+    assert.equal(repoNameFromCommonDir('/r/my repo/.git'), 'my repo');
+  });
+
+  it('names a bare repository after its own directory', () => {
+    assert.equal(repoNameFromCommonDir('/r/waybill.git'), 'waybill.git');
+  });
+
+  it('names a <project>/.bare layout after the project', () => {
+    assert.equal(repoNameFromCommonDir('/r/project/.bare'), 'project');
+  });
+});
+
+describe('repoName', () => {
+  it('is the main checkout directory, from the checkout and from inside a bay', () => {
+    const repo = createRepo({ name: 'waybill' });
+    assert.equal(repoName(repo), 'waybill');
+    assert.equal(repoName(addWorktree(repo, 'feat/x')), 'waybill');
+  });
+
+  it('is the project for a <project>/.bare layout', () => {
+    const root = tempRoot();
+    const project = path.join(root, 'project');
+    const seed = createRepo({ root, name: 'seed' });
+    git(root, ['clone', '--bare', seed, path.join(project, '.bare')]);
+    const linked = path.join(project, 'main');
+    git(path.join(project, '.bare'), ['worktree', 'add', linked, 'main']);
+    assert.equal(repoName(linked), 'project');
+  });
+});
+
+describe('resolveBayPath', () => {
+  it('puts the bay under .worktrees/<repo>/ inside the main checkout by default', () => {
     const repo = createRepo();
-    const dir = path.join(repo, '.claude', 'worktrees');
-    assert.equal(resolveBayPath('feat/x', repo), path.join(dir, 'repo-feat-x'));
-    assert.equal(resolveBayPath('feat/a/b', repo), path.join(dir, 'repo-feat-a-b'));
+    assert.equal(resolveBayPath('plain', repo), path.join(repo, '.worktrees', 'repo', 'plain'));
+  });
+
+  it('names the bay with the branch slug', () => {
+    const repo = createRepo();
+    const dir = path.join(repo, '.worktrees', 'repo');
+    assert.equal(resolveBayPath('feat/x', repo), path.join(dir, 'feat-x'));
+    assert.equal(resolveBayPath('feat/a/b', repo), path.join(dir, 'feat-a-b'));
+    assert.equal(resolveBayPath('!!!', repo), path.join(dir, 'branch-2d53a722'));
   });
 
   it('derives the same path from inside a bay', () => {
     const repo = createRepo();
     const linked = addWorktree(repo, 'feat/x');
-    assert.equal(
-      resolveBayPath('feat/a/b', linked),
-      path.join(repo, '.claude', 'worktrees', 'repo-feat-a-b'),
-    );
+    assert.equal(resolveBayPath('feat/a/b', linked), path.join(repo, '.worktrees', 'repo', 'feat-a-b'));
   });
 
   it('handles a repository path containing a space', () => {
     const repo = createRepo({ name: 'my repo' });
-    assert.equal(
-      resolveBayPath('feat/x', repo),
-      path.join(repo, '.claude', 'worktrees', 'my repo-feat-x'),
-    );
+    assert.equal(resolveBayPath('feat/x', repo), path.join(repo, '.worktrees', 'my repo', 'feat-x'));
   });
 
   it('works in a repository with zero commits', () => {
     const repo = createRepo({ commit: false, branch: 'ideation/waybill' });
-    assert.equal(resolveBayPath('feat/x', repo), path.join(repo, '.claude', 'worktrees', 'repo-feat-x'));
+    assert.equal(resolveBayPath('feat/x', repo), path.join(repo, '.worktrees', 'repo', 'feat-x'));
+  });
+
+  it('lands exactly where Herdr puts the worktree when the container is ~/.herdr/worktrees', () => {
+    const repo = createRepo({ name: 'waybill' });
+    const home = tempRoot();
+    git(repo, ['config', 'waybill.baydir', '~/.herdr/worktrees']);
+
+    const target = withEnv({ HOME: home }, () => resolveBayPath('feat/x', repo));
+    assert.equal(target, `${home}/.herdr/worktrees/waybill/feat-x`);
   });
 });
 
 describe('resolveBayPath is configurable', () => {
-  it('reproduces the old sibling convention when waybill.baydir is `..`', () => {
-    const repo = createRepo();
-    const dir = path.dirname(repo);
-    git(repo, ['config', 'waybill.baydir', '..']);
-
-    assert.equal(resolveBayPath('plain', repo), path.join(dir, 'repo-plain'));
-    assert.equal(resolveBayPath('feat/x', repo), path.join(dir, 'repo-feat-x'));
-    assert.equal(resolveBayPath('feat/a/b', repo), path.join(dir, 'repo-feat-a-b'));
-  });
-
-  it('keeps the sibling convention reachable from inside a bay and with a space in the path', () => {
-    const spaced = createRepo({ name: 'my repo' });
-    git(spaced, ['config', 'waybill.baydir', '..']);
-    assert.equal(resolveBayPath('feat/x', spaced), path.join(path.dirname(spaced), 'my repo-feat-x'));
-
+  it('resolves `..` like any relative container — the repo directory then is the main checkout', () => {
     const repo = createRepo();
     git(repo, ['config', 'waybill.baydir', '..']);
+    assert.equal(resolveBayPath('feat/x', repo), path.join(repo, 'feat-x'));
+
     const linked = addWorktree(repo, 'feat/x');
-    assert.equal(linked, path.join(path.dirname(repo), 'repo-feat-x'));
-    assert.equal(resolveBayPath('feat/a/b', linked), path.join(path.dirname(repo), 'repo-feat-a-b'));
+    assert.equal(linked, path.join(repo, 'feat-x'));
+    assert.equal(resolveBayPath('feat/a/b', linked), path.join(repo, 'feat-a-b'));
   });
 
   it('uses an absolute waybill.baydir as the container directory as it stands', () => {
@@ -128,7 +186,7 @@ describe('resolveBayPath is configurable', () => {
     const elsewhere = tempRoot();
     git(repo, ['config', 'waybill.baydir', elsewhere]);
 
-    assert.equal(resolveBayPath('feat/x', repo), path.join(elsewhere, 'repo-feat-x'));
+    assert.equal(resolveBayPath('feat/x', repo), path.join(elsewhere, 'repo', 'feat-x'));
   });
 
   it('resolves a relative waybill.baydir against the main checkout, not the cwd', () => {
@@ -137,7 +195,7 @@ describe('resolveBayPath is configurable', () => {
     fs.mkdirSync(sub, { recursive: true });
     git(repo, ['config', 'waybill.baydir', 'bays']);
 
-    assert.equal(resolveBayPath('feat/x', sub), path.join(repo, 'bays', 'repo-feat-x'));
+    assert.equal(resolveBayPath('feat/x', sub), path.join(repo, 'bays', 'repo', 'feat-x'));
   });
 
   it('lets WAYBILL_BAY_DIR win over the git config', () => {
@@ -145,20 +203,20 @@ describe('resolveBayPath is configurable', () => {
     git(repo, ['config', 'waybill.baydir', 'from-config']);
 
     const target = withEnv({ WAYBILL_BAY_DIR: 'from-env' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(target, path.join(repo, 'from-env', 'repo-feat-x'));
+    assert.equal(target, path.join(repo, 'from-env', 'repo', 'feat-x'));
   });
 
   it('ignores an empty WAYBILL_BAY_DIR rather than resolving the bay onto the checkout root', () => {
     const repo = createRepo();
 
     const target = withEnv({ WAYBILL_BAY_DIR: '  ' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(target, path.join(repo, '.claude', 'worktrees', 'repo-feat-x'));
+    assert.equal(target, path.join(repo, '.worktrees', 'repo', 'feat-x'));
 
     // Blank is not an answer, so the tier below still gets to give one.
     const configured = createRepo();
     git(configured, ['config', 'waybill.baydir', 'from-config']);
     const fellThrough = withEnv({ WAYBILL_BAY_DIR: '  ' }, () => resolveBayPath('feat/x', configured));
-    assert.equal(fellThrough, path.join(configured, 'from-config', 'repo-feat-x'));
+    assert.equal(fellThrough, path.join(configured, 'from-config', 'repo', 'feat-x'));
   });
 
   it('expands a leading tilde in waybill.baydir', () => {
@@ -169,7 +227,7 @@ describe('resolveBayPath is configurable', () => {
     // The fixture pins GIT_CONFIG_GLOBAL to /dev/null, so overriding HOME cannot drag in the
     // developer's own global config — only the expansion is under test.
     const target = withEnv({ HOME: home }, () => resolveBayPath('feat/x', repo));
-    assert.equal(target, path.join(home, 'bays', 'repo-feat-x'));
+    assert.equal(target, path.join(home, 'bays', 'repo', 'feat-x'));
   });
 
   it('expands a leading tilde in WAYBILL_BAY_DIR', () => {
@@ -177,15 +235,15 @@ describe('resolveBayPath is configurable', () => {
     const home = tempRoot();
 
     const target = withEnv({ HOME: home, WAYBILL_BAY_DIR: '~/bays' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(target, path.join(home, 'bays', 'repo-feat-x'));
+    assert.equal(target, path.join(home, 'bays', 'repo', 'feat-x'));
 
     const bare = withEnv({ HOME: home, WAYBILL_BAY_DIR: '~' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(bare, path.join(home, 'repo-feat-x'));
+    assert.equal(bare, path.join(home, 'repo', 'feat-x'));
 
     // The tier trims its answer, so padding is not meaningful — and must not be the difference
     // between an expanded home and a directory named `~`.
     const padded = withEnv({ HOME: home, WAYBILL_BAY_DIR: ' ~/bays' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(padded, path.join(home, 'bays', 'repo-feat-x'));
+    assert.equal(padded, path.join(home, 'bays', 'repo', 'feat-x'));
   });
 
   it('falls back to the OS home when HOME is unset, rather than leaving a literal tilde', () => {
@@ -200,7 +258,7 @@ describe('resolveBayPath is configurable', () => {
       target: resolveBayPath('feat/x', repo),
       home: os.homedir(),
     }));
-    assert.equal(target, path.join(home, 'bays', 'repo-feat-x'));
+    assert.equal(target, path.join(home, 'bays', 'repo', 'feat-x'));
   });
 
   it('leaves a tilde that is not the leading segment alone — it is a legal directory name', () => {
@@ -208,7 +266,7 @@ describe('resolveBayPath is configurable', () => {
     const home = tempRoot();
 
     const target = withEnv({ HOME: home, WAYBILL_BAY_DIR: 'bays/~keep' }, () => resolveBayPath('feat/x', repo));
-    assert.equal(target, path.join(repo, 'bays', '~keep', 'repo-feat-x'));
+    assert.equal(target, path.join(repo, 'bays', '~keep', 'repo', 'feat-x'));
   });
 
   it('lets an explicit bayDir win over both the environment and the config', () => {
@@ -218,7 +276,7 @@ describe('resolveBayPath is configurable', () => {
     const target = withEnv({ WAYBILL_BAY_DIR: 'from-env' }, () =>
       resolveBayPath('feat/x', repo, { bayDir: 'from-caller' }),
     );
-    assert.equal(target, path.join(repo, 'from-caller', 'repo-feat-x'));
+    assert.equal(target, path.join(repo, 'from-caller', 'repo', 'feat-x'));
   });
 });
 

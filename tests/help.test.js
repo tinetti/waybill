@@ -320,7 +320,7 @@ describe('waybill help', () => {
       '                    nothing (`bay` only, and instead of a branch name)',
       '  --bay-dir <path>  Where bays are created (`bay` only); overrides WAYBILL_BAY_DIR and',
       '                    `git config waybill.baydir`. Relative paths resolve against the main',
-      '                    checkout; the default is .claude/worktrees',
+      '                    checkout; the default is .worktrees',
       '  --help            Print this message',
       '',
     ].join('\n');

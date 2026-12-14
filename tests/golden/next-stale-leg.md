@@ -1,4 +1,4 @@
-ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
+ENTER BAY: /repo/.worktrees/waybill/feat-thing
 
 NEXT LEG: specify
 

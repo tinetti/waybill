@@ -111,8 +111,7 @@ export function createRepo(options = {}) {
  * @returns {string} absolute path
  */
 export function defaultBayPath(repoDir, branch) {
-  const name = `${path.basename(repoDir)}-${branch.replace(/\//g, '-')}`;
-  return path.join(repoDir, '.claude', 'worktrees', name);
+  return path.join(repoDir, '.worktrees', path.basename(repoDir), branch.replace(/\//g, '-'));
 }
 
 /**
@@ -130,7 +129,7 @@ export function defaultBayPath(repoDir, branch) {
 export function addWorktree(repoDir, branch) {
   const target = resolveBayPath(branch, repoDir);
   git(repoDir, ['worktree', 'add', '--no-track', '-b', branch, target]);
-  ensureBayIgnored(repoDir, path.dirname(target));
+  ensureBayIgnored(repoDir, target);
   return target;
 }
 

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { inBay, isMerged, resolveBayPath } from './repo.js';
+import { existingBay, inBay, isMerged, resolveBayPath } from './repo.js';
 
 /**
  * @typedef {{id:string, owner:'booking'|'wrapper', progress?:boolean}} Leg
@@ -63,8 +63,12 @@ export const OFF_ROUTE_BOOKINGS = ['brainstorm'];
 export const BOOKABLE_IDS = [...LEGS.map((leg) => leg.id), ...OFF_ROUTE_BOOKINGS];
 
 /**
- * Where the current branch's bay would live, or `null` when there is no branch to derive it
+ * Where the current branch's bay is: the worktree git has it checked out in, wherever that is, and
+ * otherwise where {@link resolveBayPath} would cut it. `null` when there is no branch to derive it
  * from — a detached HEAD and a directory outside any repository both land here.
+ *
+ * git is asked first so a bay cut under an older default (`.claude/worktrees/<repo>-<branch>`), or
+ * by hand anywhere, is still this docket's bay rather than one the route says was never cut.
  *
  * @param {RepoState} state
  * @returns {string|null}
@@ -72,15 +76,16 @@ export const BOOKABLE_IDS = [...LEGS.map((leg) => leg.id), ...OFF_ROUTE_BOOKINGS
 function bayPath(state) {
   if (!state.branch) return null;
   try {
-    return resolveBayPath(state.branch, state.cwd);
+    return existingBay(state.branch, state.cwd) ?? resolveBayPath(state.branch, state.cwd);
   } catch {
     return null;
   }
 }
 
 /**
- * The `bay` leg is done once the isolated tree exists — either we are standing in it, or it
- * sits where {@link resolveBayPath} says it should.
+ * The `bay` leg is done once the isolated tree exists — either we are standing in it, or git has
+ * the branch checked out in a linked worktree, or a directory sits where {@link resolveBayPath} says
+ * it should.
  *
  * @param {RepoState} state
  * @returns {boolean}
@@ -98,14 +103,9 @@ export function bayIsDone(state) {
  * in yet, and treating that as a completed cleanup would report every untouched repository as
  * having finished the route.
  *
- * "No bay remains" is judged against the resolved bay path only, deliberately matching
- * {@link bayIsDone}: a bay the operator registered somewhere else reads as cleaned up while it
- * is still checked out. Asking `git worktree list --porcelain` instead would answer for every path,
- * but then the two wrapper stamps would disagree about what "the bay" is, and the leg Waybill
- * anchors on is the one {@link resolveBayPath} names.
- *
- * That both stamps go through the same resolver is what keeps them agreeing once the location is
- * configurable: change `waybill.baydir` and they move together, to the same directory.
+ * "No bay remains" goes through the same {@link bayPath} as {@link bayIsDone}, so the two stamps
+ * agree about what "the bay" is: a worktree holding the branch anywhere keeps the leg open, and so
+ * does a directory at the resolved path.
  *
  * @param {RepoState} state
  * @returns {boolean}

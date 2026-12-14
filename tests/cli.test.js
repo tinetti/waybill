@@ -770,7 +770,7 @@ describe('waybill bay', () => {
     const result = withEnv({ WAYBILL_BAY_DIR: 'from-env' }, () =>
       cli(['bay', '--bay-dir', 'bays', 'feat/demo'], repo),
     );
-    const target = path.join(repo, 'bays', `${path.basename(repo)}-feat-demo`);
+    const target = path.join(repo, 'bays', path.basename(repo), 'feat-demo');
 
     assert.equal(result.code, 0);
     assert.equal(fs.existsSync(target), true);
@@ -967,9 +967,9 @@ describe('waybill brief', () => {
     assert.equal(fs.existsSync(path.join(dir, '.waybill', 'handoff')), false);
   });
 
-  it('says there is nothing to brief once every leg is complete', () => {
-    // The same construction as the `complete` golden in tests/waybill.test.js: a bay off the
-    // convention reads as cleaned up, and the forge stub has to report a request open.
+  it('holds a merged docket at cleanup while its bay still stands, even off the convention path', () => {
+    // Every booking-owned leg is stamped and the forge reports a request open; what keeps the walk
+    // from completing is the worktree itself, wherever it was cut.
     const repo = createRepo({ remote: true, originHead: true });
     const elsewhere = path.join(tempRoot(), 'off-convention');
     git(repo, ['worktree', 'add', '--no-track', '-b', 'feat/thing', elsewhere]);
@@ -984,8 +984,7 @@ describe('waybill brief', () => {
     );
 
     assert.equal(code, 0);
-    assert.equal(out, 'NOTHING TO BRIEF: every leg is complete\n');
-    assert.equal(fs.existsSync(path.join(elsewhere, '.waybill', 'handoff')), false);
+    assert.equal(out, 'NOTHING TO BRIEF: cleanup takes no brief\n');
   });
 
   it('names `bay <branch>` on stdout and exits 2 when the branch has no bay', () => {
@@ -1148,7 +1147,7 @@ describe('waybill bay --markdown', () => {
     assert.equal(result.code, 0);
     assert.equal(result.err, '');
     // The temp path differs on every run, so it is pinned as the literal the renderer goldens use.
-    const stable = result.out.replaceAll(target, '/repo/.claude/worktrees/waybill-feat-thing');
+    const stable = result.out.replaceAll(target, '/repo/.worktrees/waybill/feat-thing');
     assertGolden(GOLDEN, 'bay-cut', stable, 'md');
     assert.equal(/^cd /m.test(result.out), false);
   });
@@ -1252,7 +1251,7 @@ describe('waybill bay --markdown', () => {
     const repo = createRepo({ remote: true, originHead: true });
 
     const result = cli(['bay', 'feat/demo', '--markdown', '--bay-dir', 'bays'], repo);
-    const target = path.join(repo, 'bays', `${path.basename(repo)}-feat-demo`);
+    const target = path.join(repo, 'bays', path.basename(repo), 'feat-demo');
 
     assert.equal(result.code, 0);
     assert.equal(fs.existsSync(target), true);
