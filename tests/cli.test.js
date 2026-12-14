@@ -700,6 +700,25 @@ describe('waybill status on the trunk', () => {
   });
 });
 
+/**
+ * A repository whose origin has `feat/fleet-dashboard` one commit ahead of the trunk, pushed and
+ * then deleted locally — the branch a fresh clone, or a pruned one, knows only as `origin/…`.
+ *
+ * @returns {{repo:string, tip:string}}
+ */
+function remoteOnly() {
+  const repo = createRepo({ remote: true, originHead: true });
+  git(repo, ['checkout', '-b', 'feat/fleet-dashboard']);
+  writeFile(path.join(repo, 'dashboard.txt'), 'dashboard\n');
+  git(repo, ['add', 'dashboard.txt']);
+  git(repo, ['commit', '-m', 'dashboard']);
+  git(repo, ['push', 'origin', 'feat/fleet-dashboard']);
+  const tip = git(repo, ['rev-parse', 'HEAD']);
+  git(repo, ['checkout', 'main']);
+  git(repo, ['branch', '-D', 'feat/fleet-dashboard']);
+  return { repo, tip };
+}
+
 describe('waybill bay', () => {
   it('creates the bay, names the cd target, and hands off the leg that follows', () => {
     const repo = createRepo({ remote: true, originHead: true });
@@ -1274,6 +1293,25 @@ describe('waybill bay --list', () => {
       'SELECT A BRANCH:',
       '  feat/no-bay  · no bay',
       `  feat/has-bay · bay at ${bays[0]}`,
+      '',
+      '  waybill bay <branch>',
+      '',
+    ]);
+  });
+
+  it('lists a branch only origin has as remote, between the local ones and the bays', () => {
+    const { repo } = remoteOnly();
+    const bay = addWorktree(repo, 'feat/has-bay');
+    git(repo, ['branch', 'feat/no-bay']);
+
+    const result = cli(['bay', '--list'], repo);
+
+    assert.equal(result.code, 0);
+    assert.deepEqual(result.out.split('\n'), [
+      'SELECT A BRANCH:',
+      '  feat/no-bay          · no bay',
+      '  feat/fleet-dashboard · remote',
+      `  feat/has-bay         · bay at ${bay}`,
       '',
       '  waybill bay <branch>',
       '',

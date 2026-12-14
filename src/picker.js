@@ -1,13 +1,14 @@
-import { defaultBranch, listWorktrees, localBranches } from './repo.js';
+import { defaultBranch, listWorktrees, localBranches, remoteBranches } from './repo.js';
 
 /**
- * @typedef {{branch:string, bay:string|null}} Candidate
+ * @typedef {{branch:string, bay:string|null, remote:boolean}} Candidate
  *   `bay` is the path of the live worktree that has the branch checked out, or `null` when there is
- *   none and `waybill bay <branch>` would cut one.
+ *   none and `waybill bay <branch>` would cut one. `remote` marks a branch only origin has: `bay`
+ *   on it checks out `origin/<branch>` rather than cutting a new branch from the trunk.
  */
 
 /**
- * @typedef {{branch:string, bay:string|null, isNew:boolean, reason:string|null}} BranchRow
+ * @typedef {{branch:string, bay:string|null, remote:boolean, isNew:boolean, reason:string|null}} BranchRow
  *   One line of the `bay --list` menu. `isNew` marks a branch that does not exist yet — suggested
  *   from the terminal, and cut from scratch if chosen. `reason` names the signal that promoted the
  *   row, and is `null` for a row sitting where plain git order put it.
@@ -15,11 +16,16 @@ import { defaultBranch, listWorktrees, localBranches } from './repo.js';
 
 /**
  * Every branch `waybill bay` could be pointed at: every local branch but the trunk, those with no
- * bay first, each group in git's own order.
+ * bay first, then every branch only origin has, then the branches with a bay — each group in git's
+ * own order.
  *
  * No bay first because that is what the verb is *for* — cutting one. A branch that already has a
  * bay is still listed, since `bay` on it is a clean no-op that prints the `cd` line, but it is the
  * less likely reason to have typed the command.
+ *
+ * A branch only origin has sits between the two: it has no bay either, but a local branch is the
+ * likelier one to be in progress here. Origin is read as last fetched — never fetched for this —
+ * so the list stays a fast, read-only answer; `bay` itself fetches before it checks one out.
  *
  * A bay is judged the way {@link import('./fleet.js').fleet} judges a docket: a linked worktree
  * whose directory still exists. One git has registered but whose directory is gone reads as no bay,
@@ -41,11 +47,16 @@ export function bayCandidates(cwd) {
       .map((record) => [record.branch, record.path]),
   );
 
-  const candidates = localBranches(cwd)
+  const local = localBranches(cwd);
+  const candidates = local
     .filter((branch) => branch !== base && branch !== main?.branch)
-    .map((branch) => ({ branch, bay: bays.get(branch) ?? null }));
+    .map((branch) => ({ branch, bay: bays.get(branch) ?? null, remote: false }));
+  const remote = remoteBranches(cwd)
+    .filter((branch) => branch !== base && !local.includes(branch))
+    .map((branch) => ({ branch, bay: null, remote: true }));
   return [
     ...candidates.filter((candidate) => candidate.bay === null),
+    ...remote,
     ...candidates.filter((candidate) => candidate.bay !== null),
   ];
 }
@@ -158,7 +169,7 @@ function suggestion(signals, options, candidates) {
   const branch = slug.includes('/') ? slug : `feat/${slug}`;
   if (branch === options.base || candidates.some((candidate) => candidate.branch === branch)) return null;
   if (!options.isValidBranch(branch)) return null;
-  return { branch, bay: null, isNew: true, reason: `tmux window "${window}"` };
+  return { branch, bay: null, remote: false, isNew: true, reason: `tmux window "${window}"` };
 }
 
 /**

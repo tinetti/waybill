@@ -588,7 +588,7 @@ export function renderSelect(branch, dockets, inspection = { ignored: [], warnin
  * @returns {string}
  */
 function branchStatus(row) {
-  const status = row.isNew ? 'new' : row.bay === null ? 'no bay' : `bay at ${row.bay}`;
+  const status = row.isNew ? 'new' : row.remote ? 'remote' : row.bay === null ? 'no bay' : `bay at ${row.bay}`;
   return row.reason === null ? status : `${status} · ${row.reason}`;
 }
 

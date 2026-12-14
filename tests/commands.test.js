@@ -555,7 +555,7 @@ describe('`/waybill:bay` with and without a branch', () => {
   it('keys the branch menu on the heading and the empty answer the renderer actually emits', () => {
     // Asserted against the renderer's output rather than a hand-typed copy, for the reason the
     // `next` check above gives: reword the heading and the prompt silently turns off.
-    const heading = renderBaySelect('main', [{ branch: 'feat/x', bay: null, isNew: false, reason: null }])
+    const heading = renderBaySelect('main', [{ branch: 'feat/x', bay: null, remote: false, isNew: false, reason: null }])
       .split('\n')
       .find((line) => line.endsWith(':'));
     const empty = renderBaySelect('main', []).split(' — ')[0].replace(/ main$/, '');
