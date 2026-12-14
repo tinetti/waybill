@@ -286,6 +286,11 @@ checkout, not your current directory. The directory *name* inside the container 
 main checkout — exactly. A container outside the checkout is left out of `.git/info/exclude`, since
 there is nothing there for git to notice.
 
+The configured path is only where *new* bays go. A branch that is already checked out in a linked
+worktree — made by hand, by `gwt`, anywhere at all — has its bay there, and `bay` on it prints that
+bay's waybill rather than cutting a second one; that is the same rule `bay --list` uses to mark a
+row `bay at …`. Only a branch the main checkout has checked out is refused, with the way out.
+
 ## Prerequisites
 
 Waybill hands off to carriers rather than reimplementing them, so the waybills name commands it does

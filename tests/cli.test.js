@@ -1261,6 +1261,36 @@ describe('waybill bay --markdown', () => {
   });
 });
 
+describe('waybill bay agrees with bay --list about which branches have a bay', () => {
+  it('prints the waybill of a dated branch that --list says has a bay at .worktrees/<type>_<slug>', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    const existing = path.join(repo, '.worktrees', 'feat_bar-tab');
+    git(repo, ['worktree', 'add', '-b', '2026-11-25/feat/bar-tab', existing]);
+
+    const listed = cli(['bay', '--list'], repo);
+    assert.ok(listed.out.split('\n').includes(`  2026-11-25/feat/bar-tab · bay at ${existing}`), listed.out);
+
+    const result = cli(['bay', '--markdown', '2026-11-25/feat/bar-tab'], repo);
+
+    assert.equal(result.code, 0, result.err);
+    assert.equal(result.err, '');
+    assert.ok(result.out.startsWith(`bay already exists at ${existing}\n\nENTER BAY: ${existing}\n`), result.out);
+  });
+
+  it('still refuses, exit 2, a branch the main checkout has checked out — which --list never offers', () => {
+    const repo = createRepo({ remote: true, originHead: true });
+    git(repo, ['checkout', '-b', '2026-11-25/feat/bar-tab']);
+
+    assert.equal(cli(['bay', '--list'], repo).out.includes('2026-11-25/feat/bar-tab'), false);
+    const result = cli(['bay', '--markdown', '2026-11-25/feat/bar-tab'], repo);
+
+    assert.equal(result.code, 2);
+    assert.equal(result.out, '');
+    assert.match(result.err, /is already checked out at .* — switch that checkout to another branch first/);
+    assert.ok(result.err.includes(repo), result.err);
+  });
+});
+
 describe('waybill bay --list', () => {
   it('lists branches without a bay first, then those with one, and exits 0', () => {
     const { repo, bays } = trunkWith('feat/has-bay');
