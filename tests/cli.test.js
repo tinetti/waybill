@@ -1005,7 +1005,8 @@ describe('waybill brief', () => {
     const elsewhere = path.join(tempRoot(), 'off-convention');
     git(repo, ['worktree', 'add', '--no-track', '-b', 'feat/thing', elsewhere]);
     writeFile(path.join(elsewhere, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
-    writeFile(path.join(elsewhere, 'openspec', 'changes', 'add-thing', 'tasks.md'), '- [x] a\n');
+    // Archived on the branch: a fully ticked change still active is the archive leg, not the end.
+    writeFile(path.join(elsewhere, 'openspec', 'changes', 'archive', '2026-01-01-add-thing', 'tasks.md'), '- [x] a\n');
 
     let out = '';
     const code = isolated(() =>

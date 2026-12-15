@@ -76,20 +76,20 @@
 
 ## 6. Remaining test tables
 
-- [ ] 6.1 In `tests/waybill.test.js`, make these changes:
+- [x] 6.1 In `tests/waybill.test.js`, make these changes:
   - add `archive` to the `HAS_BAY` set (`:121`);
   - add an archive row using the `archive` golden to the cases table (`:126-133`);
   - update the "complete" case (`:165`);
   - set the cleanup `index` at `:271-272` to 7, or derive it from `LEGS`.
 
   Verify: these cases fail only on missing or stale goldens. Section 7 fixes those.
-- [ ] 6.2 In `tests/booking-swap.test.js`, `:60-64` uses an "every task ticked" fixture to mean finished. Make it an archived change, or expect `archive`, whichever the test means. Recheck the cleanup assumption at `:99`. Verify: `node --test tests/booking-swap.test.js` passes.
-- [ ] 6.3 In `tests/cli.test.js:1260`, recheck that `cleanupFixture` still reaches cleanup now that `review.js` writes an archived change. Fix the fixture or the expectation if not. Verify: `node --test tests/cli.test.js` passes.
+- [x] 6.2 In `tests/booking-swap.test.js`, `:60-64` uses an "every task ticked" fixture to mean finished. Make it an archived change, or expect `archive`, whichever the test means. Recheck the cleanup assumption at `:99`. Verify: `node --test tests/booking-swap.test.js` passes.
+- [x] 6.3 In `tests/cli.test.js:1260`, recheck that `cleanupFixture` still reaches cleanup now that `review.js` writes an archived change. Fix the fixture or the expectation if not. Verify: `node --test tests/cli.test.js` passes.
 
 ## 7. Goldens
 
-- [ ] 7.1 Run `UPDATE_GOLDEN=1 node --test tests/`, which writes the new `tests/golden/archive.txt` and `tests/golden/archive.md` and regenerates the rest. Verify: `grep -q 'leg 5 of 7 (archive)' tests/golden/archive.txt && grep -qx '/model sonnet' tests/golden/archive.txt && grep -qx '/effort low' tests/golden/archive.txt && grep -qx '/spec:archive add-thing' tests/golden/archive.txt` exits 0.
-- [ ] 7.2 Read the `git diff` of every regenerated golden. These are bay, bay-cut, the ideate goldens, the specify goldens, execute, review, cleanup, complete, findings, next-run, next-branch-only, next-stale-leg, status, select, fleet, trunk-one-docket, the fleet-dash goldens and help.txt. Confirm that only the leg count ("of 7", `/7`), the tick strip and the route row moved. Verify: there are no other hunks. Revert and investigate any golden with an unrelated hunk.
+- [x] 7.1 Run `UPDATE_GOLDEN=1 node --test tests/`, which writes the new `tests/golden/archive.txt` and `tests/golden/archive.md` and regenerates the rest. Verify: `grep -q 'leg 5 of 7 (archive)' tests/golden/archive.txt && grep -qx '/model sonnet' tests/golden/archive.txt && grep -qx '/effort low' tests/golden/archive.txt && grep -qx '/spec:archive add-thing' tests/golden/archive.txt` exits 0.
+- [x] 7.2 Read the `git diff` of every regenerated golden. These are bay, bay-cut, the ideate goldens, the specify goldens, execute, review, cleanup, complete, findings, next-run, next-branch-only, next-stale-leg, status, select, fleet, trunk-one-docket, the fleet-dash goldens and help.txt. Confirm that only the leg count ("of 7", `/7`), the tick strip and the route row moved. Verify: there are no other hunks. Revert and investigate any golden with an unrelated hunk.
 
 ## 8. Prose
 

@@ -3,7 +3,7 @@ ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
 NEXT LEG: specify
 
 ```text
-feat/thing · leg 3 of 6 (specify)
+feat/thing · leg 3 of 7 (specify)
   ✓ bay  ✓ ideate
   ▶ specify
 ```

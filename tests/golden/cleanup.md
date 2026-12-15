@@ -1,6 +1,6 @@
 ```text
-feat/thing · leg 6 of 6 (cleanup)
-  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ review
+feat/thing · leg 7 of 7 (cleanup)
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive  ✓ review
   ▶ cleanup
 ```
 

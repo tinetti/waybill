@@ -3,7 +3,7 @@ ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
 RUN: /spec:apply add-thing
 
 ```text
-feat/thing · leg 4 of 6 (execute)
+feat/thing · leg 4 of 7 (execute)
   ✓ bay  ✓ ideate  ✓ specify
   ▶ execute
 ```

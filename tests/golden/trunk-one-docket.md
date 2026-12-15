@@ -1,5 +1,5 @@
 ```text
-feat/session-handover · leg 3 of 6 (specify)
+feat/session-handover · leg 3 of 7 (specify)
   ✓ bay  ✓ ideate
   ▶ specify
 ```

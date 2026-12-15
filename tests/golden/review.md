@@ -1,6 +1,6 @@
 ```text
-feat/thing · leg 5 of 6 (review)
-  ✓ bay  ✓ ideate  ✓ specify  ✓ execute
+feat/thing · leg 6 of 7 (review)
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive
   ▶ review
 ```
 

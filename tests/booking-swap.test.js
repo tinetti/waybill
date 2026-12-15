@@ -59,8 +59,9 @@ function committedCopy() {
 
 const load = (dir) => loadBookings(dir, { knownLegs: BOOKABLE_IDS });
 // `forgePath('open')` rather than a bare `pathWithout('openspec')`: the review leg's stamp asks a
-// forge, and this suite's fixture is a docket with every task ticked — so without a stub reporting
-// a request open the walk stops at `review` and the swap under test is never reached. See
+// forge, and this suite's fixture is a docket with every task ticked and its change archived — so
+// without a stub reporting a request open the walk stops at `review` and the swap under test is
+// never reached. See
 // {@link forgePath}.
 const resolve = (dir, bookings) => withPath(forgePath('open'), () => resolveLeg(dir, bookings));
 /**
@@ -94,7 +95,8 @@ describe('swapping one booking', () => {
     const dir = committedCopy();
     const fixture = cleanupFixture();
 
-    // Every task is ticked, so the shipped `stampCmd` passes and execute is behind us.
+    // Every task is ticked and the change archived on the branch, so the shipped stamps pass and
+    // execute and archive are both behind us.
     const before = resolve(fixture.dir, load(dir));
     assert.equal(before.leg, 'cleanup');
 

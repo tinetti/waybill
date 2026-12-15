@@ -1,5 +1,5 @@
 ```text
-feat/thing · leg 2 of 6 (ideate)
+feat/thing · leg 2 of 7 (ideate)
   ✓ bay
   ▶ ideate
 ```
