@@ -71,8 +71,8 @@
 
 ## 5. Help card
 
-- [ ] 5.1 In `tests/help.test.js:148-160`, add `archive: 'change archived'` to the stamp-phrase map. Verify: it fails before 5.2.
-- [ ] 5.2 In `src/help.js:21`, add `archive: 'change archived'` to `STAMP_LABELS`, and update the doc comment above it to say why archive has a label: its path basename would read `tasks.md`, the same as specify. Verify: `node --test tests/help.test.js` passes, and the page stays ≤ `MAX_LINES` (45).
+- [x] 5.1 In `tests/help.test.js:148-160`, add `archive: 'change archived'` to the stamp-phrase map. Verify: it fails before 5.2.
+- [x] 5.2 In `src/help.js:21`, add `archive: 'change archived'` to `STAMP_LABELS`, and update the doc comment above it to say why archive has a label: its path basename would read `tasks.md`, the same as specify. Verify: `node --test tests/help.test.js` passes, and the page stays ≤ `MAX_LINES` (45).
 
 ## 6. Remaining test tables
 

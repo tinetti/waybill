@@ -12,8 +12,9 @@ ROUTE
   2  ideate   /ideation:ideation  contract.md
   3  specify  /spec:propose       tasks.md
   4  execute  /spec:apply         all tasks ticked
-  5  review   /waybill:review     request open
-  6  cleanup  /waybill:cleanup    merged, bay gone
+  5  archive  /spec:archive       change archived
+  6  review   /waybill:review     request open
+  7  cleanup  /waybill:cleanup    merged, bay gone
 
 WORDS
   trunk    the default branch; efforts begin here, and no docket is open on it
