@@ -1,8 +1,11 @@
 default:
     @just --list
 
+# Cut a release end to end: open the release PR, merge it, tag the merge. Stops at the first step that fails
+release bump="": (release-create-pr bump) release-merge-pr release-tag
+
 # Open the release PR: bump both manifests to the next version (inferred from the commits since the last tag unless `bump` is major, minor, patch or X.Y.Z), on a fresh branch off origin/main, tests green
-release bump="":
+release-create-pr bump="":
     #!/usr/bin/env bash
     set -euo pipefail
     git fetch -q --tags origin
@@ -60,6 +63,23 @@ release bump="":
     printf 'Merged since %s:\n\n%s\n\nThe marketplace serves the version in plugin.json, so installs stay on %s until this merges.\n\nnpm test — %s\n\nAfter it merges: `just release-tag`.\n' \
       "$last" "$merged" "$current" "$summary" \
       | gh pr create --base main --head "$branch" --title "chore: release $next" --body-file -
+
+# Squash-merge the one open chore/release-* PR into main, confirm it merged, and delete its branch from origin
+release-merge-pr:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    found=$(gh pr list --state open --base main --author @me --json number,headRefName | node -e '
+      const prs = JSON.parse(require("fs").readFileSync(0, "utf8")).filter((p) => p.headRefName.startsWith("chore/release-"));
+      if (prs.length === 0) { console.error("release-merge-pr: no open release PR"); process.exit(1); }
+      if (prs.length > 1) { console.error(`release-merge-pr: more than one open release PR: ${prs.map((p) => `#${p.number}`).join(", ")}`); process.exit(1); }
+      process.stdout.write(`${prs[0].number} ${prs[0].headRefName}`);
+    ')
+    read -r pr branch <<<"$found"
+    gh pr merge "$pr" --squash
+    state=$(gh pr view "$pr" --json state | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).state)')
+    if [ "$state" != MERGED ]; then echo "release-merge-pr: #$pr is $state, not merged" >&2; exit 1; fi
+    if git ls-remote --exit-code -q --heads origin "$branch" >/dev/null; then git push -q origin --delete "$branch"; fi
+    echo "release-merge-pr: merged #$pr ($branch)"
 
 # Tag the merged release: an annotated v<version> on the origin/main commit that set package.json's version, pushed to origin
 release-tag:
