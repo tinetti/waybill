@@ -21,13 +21,13 @@ What you can type in a Claude Code session once the plugin is in.
 | `/waybill:spec:explore` | OpenSpec explore: think an idea through before committing to it | what to explore |
 | `/waybill:spec:propose` | OpenSpec propose: scaffold the proposal, spec deltas, design and `tasks.md` | the change to propose |
 | `/waybill:spec:apply` | OpenSpec apply: implement `tasks.md` | the change id, e.g. `add-thing` |
-| `/waybill:spec:archive` | OpenSpec archive: fold completed deltas into the living spec | the change id |
+| `/waybill:spec:archive` | OpenSpec archive: fold completed deltas into the living spec. Runs unattended: it answers OpenSpec's prompts itself, cancels and reports rather than archive unsynced specs or unfinished work, and commits the move | the change id |
 
-The plugin files the four OpenSpec commands under `/waybill:spec:*`. The waybills for legs 3 and 4
-name the bare `/spec:propose` and `/spec:apply`, which only resolve from `~/.claude/commands/spec/`.
-Symlink those files at this repository's `commands/spec/` copies, as described in
-[the vendored `/spec:*` commands](../../README.md#the-vendored-spec-commands). The alternative is
-to rebook those two legs to the `/waybill:spec:*` names.
+The plugin files the four OpenSpec commands under `/waybill:spec:*`. The waybills for legs 3 to 5
+name the bare `/spec:propose`, `/spec:apply` and `/spec:archive`, which only resolve from
+`~/.claude/commands/spec/`. Symlink those files at this repository's `commands/spec/` copies, as
+described in [the vendored `/spec:*` commands](../../README.md#the-vendored-spec-commands). The
+alternative is to rebook those three legs to the `/waybill:spec:*` names.
 
 ## The CLI
 
@@ -127,7 +127,7 @@ Each booking is a markdown file: YAML frontmatter, then the text the waybill pri
 
 | Key | Required | Meaning |
 | --- | --- | --- |
-| `leg` | yes | The leg this booking is for: `bay`, `ideate`, `specify`, `execute`, `review` or `cleanup` — or `brainstorm`, the one booking that is not a leg |
+| `leg` | yes | The leg this booking is for: `bay`, `ideate`, `specify`, `execute`, `archive`, `review` or `cleanup` — or `brainstorm`, the one booking that is not a leg |
 | `command` | yes | The carrier command the waybill tells the next session to run |
 | `model` | yes | The model for that session, printed as `/model <model>` |
 | `effort` | no | The effort level, printed as `/effort <effort>` |
@@ -219,9 +219,9 @@ end, so check this table before you ride.
 | Carrier namespace | Legs | Needs | Where it comes from |
 | --- | --- | --- | --- |
 | `ideation` | the off-route brainstorm, 2 ideate | the `ideation` plugin | `/plugin install ideation@tinetti` |
-| `spec` | 3 specify, 4 execute | the `openspec` CLI, a per-project `openspec init`, and the bare `/spec:*` commands | `npm i -g @fission-ai/openspec`; `openspec init` writes the `opsx:*` commands into `<project>/.claude/commands/opsx/`; the symlink step above supplies `/spec:*` |
-| `waybill` | 1 bay, 6 cleanup | nothing beyond the waybill plugin | `/waybill:bay` and `/waybill:cleanup` ship with it; cleanup uses plain git, so no `gh`, `glab` or auth |
-| `waybill` | 5 review | `gh` **or** `glab`, and neither is mandatory | `brew install gh` / `brew install glab`, then `gh auth login` or `glab auth login --hostname <host>`. With neither usable the leg still runs — `/waybill:review` offers the browser — but it cannot be stamped until a request is open, and the counter says which of the two causes it is |
+| `spec` | 3 specify, 4 execute, 5 archive | the `openspec` CLI, a per-project `openspec init`, and the bare `/spec:*` commands | `npm i -g @fission-ai/openspec`; `openspec init` writes the `opsx:*` commands into `<project>/.claude/commands/opsx/`; the symlink step above supplies `/spec:*` |
+| `waybill` | 1 bay, 7 cleanup | nothing beyond the waybill plugin | `/waybill:bay` and `/waybill:cleanup` ship with it; cleanup uses plain git, so no `gh`, `glab` or auth |
+| `waybill` | 6 review | `gh` **or** `glab`, and neither is mandatory | `brew install gh` / `brew install glab`, then `gh auth login` or `glab auth login --hostname <host>`. With neither usable the leg still runs — `/waybill:review` offers the browser — but it cannot be stamped until a request is open, and the counter says which of the two causes it is |
 
 Every one of these can be rebooked. See [Prerequisites](../../README.md#prerequisites) in the
 README.

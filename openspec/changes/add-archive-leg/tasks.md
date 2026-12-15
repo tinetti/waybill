@@ -93,7 +93,7 @@
 
 ## 8. Prose
 
-- [ ] 8.1 Update `README.md`:
+- [x] 8.1 Update `README.md`:
   - `:3` "six legs" → seven;
   - `:12` and `:165-166` "leg N of 6" → "of 7";
   - the route table at `:45-52` gains an archive row;
@@ -106,7 +106,7 @@
   - `:349` "Leg 6 is the one most likely…" → 7.
 
   Also mention the archive leg in the swapping/overlay section. Verify: `grep -niwE 'six legs|all six|there are six|of 6' README.md` finds nothing.
-- [ ] 8.2 In `docs/guide/01-ride-along.md`:
+- [x] 8.2 In `docs/guide/01-ride-along.md`:
   - make these changes:
     - `:6` "crossed six legs" → seven;
     - every "leg N of 6" sample → "of 7";
@@ -116,15 +116,15 @@
   - renumber `## Leg 5 · review` → 6 and `## Leg 6 · cleanup` → 7.
 
   Verify: `node --test tests/guide.test.js` passes.
-- [ ] 8.3 In `docs/guide/02-glossary.md`, change `:32-33` "There are six: …" to seven, with archive in the list, and fix `:40` "all six legs". In `docs/guide/README.md`, fix `:13` "through all six legs". Verify: `grep -rniwE 'six legs|all six|there are six|of 6' docs/guide` finds nothing.
-- [ ] 8.4 In `docs/guide/03-reference.md`, make these changes:
+- [x] 8.3 In `docs/guide/02-glossary.md`, change `:32-33` "There are six: …" to seven, with archive in the list, and fix `:40` "all six legs". In `docs/guide/README.md`, fix `:13` "through all six legs". Verify: `grep -rniwE 'six legs|all six|there are six|of 6' docs/guide` finds nothing.
+- [x] 8.4 In `docs/guide/03-reference.md`, make these changes:
   - check the `:26` "legs 3 and 4";
   - add `archive` to the enumeration of the `leg` key at `:130`;
   - in the leg-number table at `:222-224`, add 5 archive, review 6 and cleanup 7;
   - document that `/waybill:spec:archive` runs unattended (`:24`).
 
   Verify: `node --test tests/guide.test.js` passes.
-- [ ] 8.5 In the `bookings/waybill-review.md` body (`:10-11`), change "Every box in the tasks list is ticked, so the work is done" to also say the change is archived. Verify: `node --test tests/bookings.test.js` passes.
+- [x] 8.5 In the `bookings/waybill-review.md` body (`:10-11`), change "Every box in the tasks list is ticked, so the work is done" to also say the change is archived. Verify: `node --test tests/bookings.test.js` passes.
 - [ ] 8.6 In `src/fleet.js`, change `:28` and `:36` "leg 6 is stamped only once the bay is gone" → leg 7. In `src/doctor.js`, change the `:173` comment "Legs 5 and 6" → legs 3 and 4, to match the detail string at `:187`. Verify: `grep -rniE '\blegs? [0-9]' src` hits name the right legs.
 - [ ] 8.7 Add an `## Unreleased` entry to `CHANGELOG.md`, following the convention at `:32-34`. It is a `###` headline paragraph marked **BREAKING**, and it says three things:
   - the route is now seven legs, with `archive` between execute and review;
