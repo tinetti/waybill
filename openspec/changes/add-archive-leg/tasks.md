@@ -44,7 +44,7 @@
 
 ## 3. Example overlay
 
-- [ ] 3.1 In `examples/superpowers-execute.md`, replace its `stampCmd` (the `ls openspec/changes/*/tasks.md && ! grep …` one) with `stampPath: openspec/changes/**/tasks.md`, as `bookings/openspec-execute.md` has. Update the body sentence that describes the stamp. Verify: the test from 1.9 passes, and so does `node --test tests/bookings-overlay.test.js tests/commands.test.js`.
+- [x] 3.1 In `examples/superpowers-execute.md`, replace its `stampCmd` (the `ls openspec/changes/*/tasks.md && ! grep …` one) with `stampPath: openspec/changes/**/tasks.md`, as `bookings/openspec-execute.md` has. Update the body sentence that describes the stamp. Verify: the test from 1.9 passes, and so does `node --test tests/bookings-overlay.test.js tests/commands.test.js`.
 
 ## 4. `/spec:archive` unattended wrapper
 
