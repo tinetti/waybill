@@ -125,7 +125,7 @@
 
   Verify: `node --test tests/guide.test.js` passes.
 - [x] 8.5 In the `bookings/waybill-review.md` body (`:10-11`), change "Every box in the tasks list is ticked, so the work is done" to also say the change is archived. Verify: `node --test tests/bookings.test.js` passes.
-- [ ] 8.6 In `src/fleet.js`, change `:28` and `:36` "leg 6 is stamped only once the bay is gone" → leg 7. In `src/doctor.js`, change the `:173` comment "Legs 5 and 6" → legs 3 and 4, to match the detail string at `:187`. Verify: `grep -rniE '\blegs? [0-9]' src` hits name the right legs.
+- [x] 8.6 In `src/fleet.js`, change `:28` and `:36` "leg 6 is stamped only once the bay is gone" → leg 7. In `src/doctor.js`, change the `:173` comment "Legs 5 and 6" → legs 3 and 4, to match the detail string at `:187`. Verify: `grep -rniE '\blegs? [0-9]' src` hits name the right legs.
 - [ ] 8.7 Add an `## Unreleased` entry to `CHANGELOG.md`, following the convention at `:32-34`. It is a `###` headline paragraph marked **BREAKING**, and it says three things:
   - the route is now seven legs, with `archive` between execute and review;
   - an overlay that rebooks execute away from OpenSpec must also rebook `archive`;

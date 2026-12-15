@@ -481,8 +481,9 @@ function status(cwd, args, io) {
  * everything else. That is the accuracy-over-speed trade the contract asks of a single frame, and it
  * is stronger than awaiting the deferred lane would be: deferring makes the leg walk treat execute
  * as unfinished (`src/inference.js:180-186`), so a docket whose tasks are all ticked would render at
- * leg 6 with a count beside it rather than at leg 7, and filling the count in afterwards cannot move
- * the leg. Live mode takes the opposite trade, and can: there a later frame corrects the first one.
+ * execute (leg 4) with a count beside it rather than at archive (leg 5), and filling the count in
+ * afterwards cannot move the leg. Live mode takes the opposite trade, and can: there a later frame
+ * corrects the first one.
  *
  * The `io.isTTY` fork is the only thing live mode adds to this file. A pipe, a redirect and
  * `node --test` all take the path below unchanged — one frame, exit 0, not one escape byte — which
@@ -594,10 +595,10 @@ function doctor(cwd, args, io) {
  * inferred — it is what happens before there is a repository state to infer from.
  *
  * No `index`: an off-route booking has no position, and {@link renderWaybill} never asks for one
- * because `docketOpen` is false. Claiming `leg 1 of 6` here would name `bay`.
+ * because `docketOpen` is false. Claiming `leg 1 of 7` here would name `bay`.
  *
  * The branch is the *trunk's*, not the bay's. `feat/x · no docket open` would be a false claim about
- * a branch that plainly carries one, and `feat/x · leg 2 of 6 (ideate)` a false claim about where
+ * a branch that plainly carries one, and `feat/x · leg 2 of 7 (ideate)` a false claim about where
  * that docket stands; this waybill belongs to the trunk, and the warning says why it was printed
  * here anyway. The warning rides in `state.warnings` rather than going to stderr so it lands in the
  * block's own `WARNINGS:` section, where the Task reads it, rather than wherever stderr falls.

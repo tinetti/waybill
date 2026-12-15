@@ -170,7 +170,7 @@ export function checkGit(platform = process.platform) {
  * non-zero exit into one `false`, which is the exact conflation check 5 exists to avoid, and it
  * discards the version string doctor reports on success.
  *
- * The detail names the consequence rather than the absence. Legs 5 and 6 fall back to parsing
+ * The detail names the consequence rather than the absence. Legs 3 and 4 fall back to parsing
  * `tasks.md` with no announcement at all, and the silence is the defect.
  *
  * @returns {Check}
