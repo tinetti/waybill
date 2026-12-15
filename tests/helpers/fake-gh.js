@@ -23,7 +23,11 @@ if (verb === 'create') {
   save();
   console.log(`https://example.test/pull/${pr.number}`);
 } else if (verb === 'list') {
-  const open = state.prs.filter((p) => p.state === 'OPEN');
+  // `--author`, `--search` and the like send real gh through GitHub's search API, which indexes a
+  // new PR only after a delay. Modelled as never: a recipe that filters that way cannot see the PR
+  // it opened a moment ago, which is how `just release` failed against GitHub.
+  const searched = ['--author', '--search', '--label', '--assignee'].some((f) => args.includes(f));
+  const open = searched ? [] : state.prs.filter((p) => p.state === 'OPEN');
   console.log(JSON.stringify(open.map((p) => ({ number: p.number, headRefName: p.head }))));
 } else if (verb === 'merge') {
   const pr = find(args[2]);

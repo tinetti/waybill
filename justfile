@@ -68,7 +68,7 @@ release-create-pr bump="":
 release-merge-pr:
     #!/usr/bin/env bash
     set -euo pipefail
-    found=$(gh pr list --state open --base main --author @me --json number,headRefName | node -e '
+    found=$(gh pr list --state open --base main --json number,headRefName | node -e '
       const prs = JSON.parse(require("fs").readFileSync(0, "utf8")).filter((p) => p.headRefName.startsWith("chore/release-"));
       if (prs.length === 0) { console.error("release-merge-pr: no open release PR"); process.exit(1); }
       if (prs.length > 1) { console.error(`release-merge-pr: more than one open release PR: ${prs.map((p) => `#${p.number}`).join(", ")}`); process.exit(1); }
