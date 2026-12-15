@@ -16,9 +16,16 @@ export const MAX_LINES = 45;
  * `bay` and `cleanup` judge themselves in `src/legs.js` rather than through a booking, so there is
  * no booking field to read the phrase from. `review` has a booking, but its stamp is a `stampCmd`
  * asking the forge — the one stock leg whose mark is outside the repository, which the generic
- * `repo state` fallback would misdescribe.
+ * `repo state` fallback would misdescribe. `archive` stamps by path, but its glob under
+ * `openspec/changes/archive/` ends in `tasks.md` — the same basename specify's row shows, which
+ * would leave the two legs indistinguishable on the page.
  */
-const STAMP_LABELS = { bay: 'bay exists', review: 'request open', cleanup: 'merged, bay gone' };
+const STAMP_LABELS = {
+  bay: 'bay exists',
+  archive: 'change archived',
+  review: 'request open',
+  cleanup: 'merged, bay gone',
+};
 
 /** Stands in for a carrier or a stamp the bookings in force could not supply. */
 const NONE = '—';

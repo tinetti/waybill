@@ -163,7 +163,7 @@ describe('the stock `brief` keys', () => {
     });
   }
 
-  for (const leg of ['bay', 'execute', 'review', 'cleanup', 'brainstorm']) {
+  for (const leg of ['bay', 'execute', 'archive', 'review', 'cleanup', 'brainstorm']) {
     it(`\`${leg}\` takes none`, () => {
       assert.equal(shipped().get(leg).brief, undefined);
     });

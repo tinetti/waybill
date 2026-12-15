@@ -8,8 +8,8 @@ argument: none
 stampCmd: b=$(git rev-parse --abbrev-ref HEAD 2>/dev/null); case "$b" in ''|HEAD) exit 1;; esac; f=; for c in gh glab; do command -v "$c" >/dev/null 2>&1 || continue; f=1; if [ "$c" = gh ]; then o=$(gh pr list --head "$b" --state open --json number 2>/dev/null) || continue; else o=$(glab mr list --source-branch "$b" --output json 2>/dev/null) || continue; fi; case "$o" in *'"number"'*|*'"iid"'*) exit 0;; esac; exit 1; done; if [ -n "$f" ]; then echo "a forge CLI is installed but could not answer for this repository — check auth and host"; else echo "no forge CLI on PATH: install gh or glab, or rebook the review leg"; fi; exit 125
 ---
 Push the branch and open its pull or merge request, then hand it to a reviewer. Every box in the
-tasks list is ticked, so the work is done; what is left is getting somebody else's eyes on it before
-`cleanup` folds it back in.
+tasks list is ticked and the change is archived, so the work is done; what is left is getting
+somebody else's eyes on it before `cleanup` folds it back in.
 
 This is the one stock leg whose stamp asks something **outside** the repository. Every other stamp
 reads a file, a branch or a worktree; this one asks the forge whether a request is open for this

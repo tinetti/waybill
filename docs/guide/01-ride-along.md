@@ -3,7 +3,7 @@
 Coat off the hook, rookie. You're riding with me today.
 
 One change, start to finish. You've got an idea, call it `feat/thing`. By tonight it will have
-crossed six legs, a handful of sessions and three different carriers. Nobody will lose it,
+crossed seven legs, a handful of sessions and three different carriers. Nobody will lose it,
 because the paperwork travels with the freight.
 
 Here's the whole job: read what's on the counter, do the one thing it says, leave your stamp. I
@@ -70,7 +70,7 @@ Say you'd jumped the gun and run `git switch -c feat/thing` in the main checkout
 would hand you this for leg 1:
 
 ```waybill
-feat/thing · leg 1 of 6 (bay)
+feat/thing · leg 1 of 7 (bay)
   ▶ bay
 
 NEXT:
@@ -124,7 +124,7 @@ waybill next
 ```
 
 ```waybill
-feat/thing · leg 2 of 6 (ideate)
+feat/thing · leg 2 of 7 (ideate)
   ✓ bay
   ▶ ideate
 
@@ -189,7 +189,7 @@ waybill next
 ```
 
 ```waybill
-feat/thing · leg 3 of 6 (specify)
+feat/thing · leg 3 of 7 (specify)
   ✓ bay  ✓ ideate
   ▶ specify
 
@@ -220,7 +220,7 @@ Write the tasks as checkboxes. The next leg counts them.
 one to apply. It also shows how far along you are.
 
 ```waybill
-feat/thing · leg 4 of 6 (execute)
+feat/thing · leg 4 of 7 (execute)
   ✓ bay  ✓ ideate  ✓ specify
   ▶ execute (1 of 3 tasks)
 
@@ -241,13 +241,60 @@ The next handler asks the counter, sees how many boxes are ticked, and picks it 
 > **Plainly:** In one or more fresh sessions, `/spec:apply add-thing` implemented the change and
 > ticked the boxes in `tasks.md`. The leg is stamped when every box is ticked.
 
-## Leg 5 · review — Somebody else's eyes
+## Leg 5 · archive — File the paperwork
 
-Every box is ticked, so the counter moves on:
+Every box is ticked, so execute is stamped. But the change is still sitting in `openspec/changes/`,
+reading like work in flight. Before anybody else looks at it, it goes in the drawer:
 
 ```waybill
-feat/thing · leg 5 of 6 (review)
+feat/thing · leg 5 of 7 (archive)
   ✓ bay  ✓ ideate  ✓ specify  ✓ execute
+  ▶ archive
+
+NEXT:
+/model sonnet
+/effort low
+/spec:archive add-thing
+
+  Fold the finished change into the living specs and put it away: sync its delta specs into
+  `openspec/specs/`, move the change folder under `openspec/changes/archive/`, and commit both, so the
+  next leg starts on a clean tree. The carrier runs unattended — it answers OpenSpec's archive prompts
+  itself and cancels, with a report, rather than archive anything it could not sync.
+
+  The leg sits before `review`, not after the merge, because the archive belongs with the code it
+  describes: the pull request ships the synced specs and the archived change alongside the work, and
+  the default branch never carries a shipped change that still reads as in flight. The stamp is a path
+  in the branch's own diff, so only a change *this* docket archived counts — one archived on the
+  default branch before the docket branched never does.
+
+  If your overlay rebooks `execute` away from OpenSpec, rebook this leg too. A booking is replaced
+  whole and Waybill never skips a leg on its own, so with no OpenSpec change to archive the docket
+  stays on this leg until something stamps it. See *Swapping a carrier* in the README.
+```
+
+No `/clear` for this one; it's a short job. `/spec:archive add-thing` syncs the change's spec
+deltas into the living specs under `openspec/specs/`, moves the change under
+`openspec/changes/archive/`, and commits both, so the next leg starts on a clean tree. It asks you
+nothing. Every question OpenSpec would put to you is answered in advance, and anything that isn't
+finished work — a sync it can't apply, a box still unticked — it cancels and reports rather than
+guessing.
+
+Why now and not after the merge? The archive belongs with the code it describes. The pull request
+carries the synced specs and the archived change alongside the work, so the trunk never holds a
+shipped change that still reads as in flight. The stamp is the archived `tasks.md` in this branch's
+own diff; a change somebody else archived on the trunk doesn't count for you.
+
+> **Plainly:** `/spec:archive add-thing` synced the change's spec deltas into `openspec/specs/`,
+> moved `openspec/changes/add-thing/` under `openspec/changes/archive/`, and committed it. The leg is
+> stamped once an archived `tasks.md` is in the branch's diff.
+
+## Leg 6 · review — Somebody else's eyes
+
+The change is archived, so the counter moves on:
+
+```waybill
+feat/thing · leg 6 of 7 (review)
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive
   ▶ review
 
 NEXT:
@@ -256,8 +303,8 @@ NEXT:
 /waybill:review
 
   Push the branch and open its pull or merge request, then hand it to a reviewer. Every box in the
-  tasks list is ticked, so the work is done; what is left is getting somebody else's eyes on it before
-  `cleanup` folds it back in.
+  tasks list is ticked and the change is archived, so the work is done; what is left is getting
+  somebody else's eyes on it before `cleanup` folds it back in.
 
   This is the one stock leg whose stamp asks something **outside** the repository. Every other stamp
   reads a file, a branch or a worktree; this one asks the forge whether a request is open for this
@@ -308,13 +355,13 @@ request in the browser instead and the leg stamps on the next `waybill next` all
 > **Plainly:** `/waybill:review` pushed `feat/thing` and opened a pull request for it. The leg is
 > stamped once a request is open for the branch, whoever opened it and however.
 
-## Leg 6 · cleanup — Back to the trunk
+## Leg 7 · cleanup — Back to the trunk
 
 The request is open, so the counter moves on to the last leg:
 
 ```waybill
-feat/thing · leg 6 of 6 (cleanup)
-  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ review
+feat/thing · leg 7 of 7 (cleanup)
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive  ✓ review
   ▶ cleanup
 
 NEXT:
@@ -355,7 +402,7 @@ you. It never merges anything itself.
 
 ## End of the line
 
-That's the route, rookie. Six legs, every one stamped — five on the repo itself and one on the
+That's the route, rookie. Seven legs, every one stamped — six on the repo itself and one on the
 forge — and not one of us had to remember a thing.
 
 When a word on a waybill stops you cold, it's on [the clipboard](02-glossary.md). When you need a

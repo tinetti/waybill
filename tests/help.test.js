@@ -153,6 +153,8 @@ describe('renderHelp', () => {
       ideate: 'contract.md',
       specify: 'tasks.md',
       execute: 'all tasks ticked',
+      // Its booking stamps by a path ending in `tasks.md`, which would read exactly like specify's row.
+      archive: 'change archived',
       // The one stock leg whose stamp asks something outside the repository. `repo state` — the
       // fallback for any booking with no `stampPath` — would contradict both the booking and the
       // README, and send the operator looking for a file that is never written.

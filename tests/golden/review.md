@@ -1,6 +1,6 @@
 ```text
-feat/thing · leg 5 of 6 (review)
-  ✓ bay  ✓ ideate  ✓ specify  ✓ execute
+feat/thing · leg 6 of 7 (review)
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive
   ▶ review
 ```
 
@@ -19,8 +19,8 @@ feat/thing · leg 5 of 6 (review)
 ```
 
 Push the branch and open its pull or merge request, then hand it to a reviewer. Every box in the
-tasks list is ticked, so the work is done; what is left is getting somebody else's eyes on it before
-`cleanup` folds it back in.
+tasks list is ticked and the change is archived, so the work is done; what is left is getting
+somebody else's eyes on it before `cleanup` folds it back in.
 
 This is the one stock leg whose stamp asks something **outside** the repository. Every other stamp
 reads a file, a branch or a worktree; this one asks the forge whether a request is open for this

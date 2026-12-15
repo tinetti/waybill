@@ -3,7 +3,7 @@ ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
 RUN: /ideation:ideation Brief: none written · branch feat/thing · bay /repo/.claude/worktrees/waybill-feat-thing · next after this session: specify
 
 ```text
-feat/thing · leg 2 of 6 (ideate)
+feat/thing · leg 2 of 7 (ideate)
   ✓ bay
   ▶ ideate
 ```

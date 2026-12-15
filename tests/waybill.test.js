@@ -27,7 +27,8 @@ import { noDocketFixture } from './fixtures/no-docket.js';
 import { bayFixture } from './fixtures/bay.js';
 import { specifyFixture } from './fixtures/specify.js';
 import { CHANGE_ID, executeFixture } from './fixtures/execute.js';
-import { reviewFixture } from './fixtures/review.js';
+import { archiveFixture } from './fixtures/archive.js';
+import { ARCHIVED_CHANGE, reviewFixture } from './fixtures/review.js';
 import { cleanupFixture } from './fixtures/cleanup.js';
 
 after(cleanupAll);
@@ -118,7 +119,7 @@ function dockets() {
 }
 
 /** The legs whose fixture is a linked worktree: everything after the bay is cut. */
-const HAS_BAY = new Set(['ideate', 'specify', 'execute', 'review', 'cleanup']);
+const HAS_BAY = new Set(['ideate', 'specify', 'execute', 'archive', 'review', 'cleanup']);
 
 describe('renderWaybill golden output', () => {
   // The third column is what the stub forge is told to answer. `review` and `cleanup` share a
@@ -129,6 +130,7 @@ describe('renderWaybill golden output', () => {
     ['ideate', ideateFixture],
     ['specify', specifyFixture],
     ['execute', executeFixture],
+    ['archive', archiveFixture],
     ['review', reviewFixture],
     ['cleanup', cleanupFixture, 'open'],
   ];
@@ -163,7 +165,8 @@ describe('renderWaybill golden output', () => {
     // Left uncommitted, deliberately: see the identical case in tests/inference.test.js — committing
     // these onto `feat/thing` would move its ref past `main` and `isMerged` would read false.
     writeFile(path.join(elsewhere, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
-    writeFile(path.join(elsewhere, 'openspec', 'changes', CHANGE_ID, 'tasks.md'), '- [x] a\n- [x] b\n');
+    // Archived rather than active: a fully ticked active change is the archive leg, not the end.
+    writeFile(path.join(elsewhere, 'openspec', 'changes', 'archive', ARCHIVED_CHANGE, 'tasks.md'), '- [x] a\n- [x] b\n');
 
     // `'open'`, because "every leg complete" now includes a leg that asks the forge: with nothing
     // open for the branch the walk would honestly stop at `review` and this case would not exist.
@@ -268,8 +271,8 @@ describe('renderWaybillMarkdown keyed lines', () => {
   it('runs cleanup with the branch as its argument, the one leg that takes a branch', () => {
     const cleanup = state({
       leg: 'cleanup',
-      index: 6,
-      completed: ['bay', 'ideate', 'specify', 'execute', 'review'],
+      index: LEGS.findIndex((leg) => leg.id === 'cleanup') + 1,
+      completed: LEGS.map((leg) => leg.id).filter((id) => id !== 'cleanup'),
       booking: { ...state().booking, leg: 'cleanup', command: '/waybill:cleanup', handover: 'through', argument: 'branch' },
     });
     const output = renderWaybillMarkdown(cleanup, CLEAN, { bay: THING_BAY, token: 'cleanup' });

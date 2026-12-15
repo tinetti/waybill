@@ -1,5 +1,5 @@
 ```text
-feat/thing · leg 1 of 6 (bay)
+feat/thing · leg 1 of 7 (bay)
   ▶ bay
 ```
 

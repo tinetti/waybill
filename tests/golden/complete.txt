@@ -1,5 +1,5 @@
-feat/thing · all 6 legs complete
-  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ review  ✓ cleanup
+feat/thing · all 7 legs complete
+  ✓ bay  ✓ ideate  ✓ specify  ✓ execute  ✓ archive  ✓ review  ✓ cleanup
 
 NEXT:
   nothing to hand off — every leg is complete

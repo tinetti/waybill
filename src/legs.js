@@ -34,6 +34,7 @@ export const LEGS = [
   { id: 'ideate', owner: 'booking' },
   { id: 'specify', owner: 'booking' },
   { id: 'execute', owner: 'booking', progress: true },
+  { id: 'archive', owner: 'booking' },
   { id: 'review', owner: 'booking' },
   { id: 'cleanup', owner: 'wrapper' },
 ];

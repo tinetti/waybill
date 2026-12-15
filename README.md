@@ -1,6 +1,6 @@
 # Waybill
 
-A single change moves through six legs, three tool ecosystems, and at least four sessions. No tool
+A single change moves through seven legs, three tool ecosystems, and at least four sessions. No tool
 models the route, so every session boundary costs a manual re-orientation: which leg is this, which
 command comes next, which model does it want, and does the work live in the main checkout or a bay.
 
@@ -9,7 +9,7 @@ next, names the carrier that runs it, and hands over the paperwork. One command 
 questions:
 
 ```
-feat/session-handover · leg 3 of 6 (specify)
+feat/session-handover · leg 3 of 7 (specify)
   ✓ bay  ✓ ideate
   ▶ specify
 
@@ -48,8 +48,9 @@ reference.
 | 2 | `ideate` | `docs/ideation/*/contract.md` | `bookings/ideation-ideate.md` |
 | 3 | `specify` | `openspec/changes/**/tasks.md` — active or archived | `bookings/openspec-specify.md` |
 | 4 | `execute` | as row 3, **and** every checkbox in this branch's active change ticked | `bookings/openspec-execute.md` |
-| 5 | `review` | an open pull or merge request for this branch, read through `gh` or `glab` | `bookings/waybill-review.md` |
-| 6 | `cleanup` | branch merged into the default branch **and** no bay left | `bookings/waybill-cleanup.md` |
+| 5 | `archive` | `openspec/changes/archive/**/tasks.md` — the change archived on this branch | `bookings/openspec-archive.md` |
+| 6 | `review` | an open pull or merge request for this branch, read through `gh` or `glab` | `bookings/waybill-review.md` |
+| 7 | `cleanup` | branch merged into the default branch **and** no bay left | `bookings/waybill-cleanup.md` |
 
 The route starts at `bay`, which is the first thing a change leaves on disk. Talking the idea
 through comes before that, and it is deliberately **not** a leg: a conversation writes nothing, so
@@ -57,16 +58,22 @@ there is no stamp to judge it by. `/waybill:new` runs it off the route from
 `bookings/ideation-brainstorm.md` and ends by handing you the `/waybill:bay <branch>` line that
 opens the docket.
 
-Legs 1 and 6 are wrapper-owned: Waybill stamps them from git rather than from a booking, because the
+Legs 1 and 7 are wrapper-owned: Waybill stamps them from git rather than from a booking, because the
 anchor and the terminus have to be relied on while everything they hand to is swappable. They still
 take their command, model, and prose from a booking like every other leg.
 
-Row 5 is the one stock leg whose stamp asks something **outside** the repository — "has anybody been
+Row 5 folds the finished change into the living specs and archives it, in the same pull request as
+the code it describes, so the default branch never carries a shipped change that still reads as in
+flight. Its carrier, `/spec:archive`, runs unattended and commits the move, so review starts on a
+clean tree. Only a change archived on *this* branch stamps it; one archived on the trunk before the
+docket branched never does.
+
+Row 6 is the one stock leg whose stamp asks something **outside** the repository — "has anybody been
 asked to look at this yet?" is not written anywhere in the repository, so it has to ask the forge. It
 needs `gh` **or** `glab` and neither is mandatory; with neither able to answer, the leg stays current
 and says why under `WARNINGS:` rather than reading as "no request yet". See *Prerequisites*.
 
-Every path glob above — rows 2 to 4 — is scoped to the docket. A file only stamps its leg when
+Every path glob above — rows 2 to 5 — is scoped to the docket. A file only stamps its leg when
 it is also part of what this branch changed against the default branch: committed on the branch,
 staged, unstaged, or untracked. Papers that shipped with an earlier change are on disk in every
 worktree and stamp nothing. When Waybill cannot work out that diff at all it stamps nothing either,
@@ -99,12 +106,12 @@ command under the plugin name, and a `commands/` subdirectory becomes one more s
 against a scratch install, `/waybill:spec:propose` resolves and `/waybill:propose` is an unknown
 command.
 
-The waybills for legs 3 and 4 name the **bare** `/spec:propose` and `/spec:apply`. Those names come
-from `~/.claude/commands/spec/`, not from the plugin — the symlink step under *The vendored
-`/spec:*` commands* is what supplies them. Install the plugin alone and legs 3 and 4 hand you a
-command your session cannot resolve. If you would rather not touch `~/.claude`, the other way out is
-a one-line `command:` edit in `bookings/openspec-specify.md` and `bookings/openspec-execute.md`
-pointing them at the `/waybill:spec:*` names instead.
+The waybills for legs 3 to 5 name the **bare** `/spec:propose`, `/spec:apply` and `/spec:archive`.
+Those names come from `~/.claude/commands/spec/`, not from the plugin — the symlink step under *The
+vendored `/spec:*` commands* is what supplies them. Install the plugin alone and legs 3 to 5 hand you
+a command your session cannot resolve. If you would rather not touch `~/.claude`, the other way out
+is a one-line `command:` edit in `bookings/openspec-specify.md`, `bookings/openspec-execute.md` and
+`bookings/openspec-archive.md` pointing them at the `/waybill:spec:*` names instead.
 
 The plugin does **not** give you the `waybill` command: Claude Code clones the plugin into its own
 cache and never runs npm.
@@ -151,7 +158,7 @@ leg position, because the brainstorm is not on the route; what it ends with is t
 
 Standing on the default branch, no docket is open — so both commands answer for the repository
 instead of for the branch you are on. A **docket in flight is a bay on disk**: that is already the
-tool's own definition, since the bay is cut at leg 1 and removed at leg 6, and it is the definition
+tool's own definition, since the bay is cut at leg 1 and removed at leg 7, and it is the definition
 that gives every docket a directory, so each one's position is read from its own working tree.
 The brainstorm comes before the docket exists, and by design leaves nothing behind for the branch
 to carry.
@@ -162,8 +169,8 @@ to carry.
 main · 2 dockets open
 
 DOCKETS:
-  feat/session-handover · leg 3 of 6 (specify)
-  fix/stamp-scoping     · leg 4 of 6 (execute, 4 of 9 tasks)
+  feat/session-handover · leg 3 of 7 (specify)
+  fix/stamp-scoping     · leg 4 of 7 (execute, 4 of 9 tasks)
 ```
 
 **`waybill next` exits 0 if and only if it issued exactly one waybill.** With one bay open it
@@ -308,10 +315,10 @@ see *Swapping a carrier* — but a waybill pointing at a command you do not have
 | Leg | Needs | Where it comes from |
 | --- | --- | --- |
 | the off-route brainstorm, 2 | the `ideation` plugin | `/plugin install ideation@tinetti` |
-| 3, 4 | the `openspec` CLI, and a per-project `openspec init` | `npm i -g @fission-ai/openspec` |
-| 3, 4 | the `opsx:*` commands the `/spec:*` commands invoke | written into `<project>/.claude/commands/opsx/` by `openspec init --tools claude` — an init for another tool alone (OpenCode, say) leaves them out, which `waybill doctor` reports |
-| 5 | `gh` **or** `glab` — neither mandatory | `/waybill:review` ships with Waybill and runs with neither installed; it offers the browser instead. But the *stamp* asks the forge, so with neither able to answer the leg stays current with a warning naming which of the two it is: nothing on `PATH`, or something on `PATH` that cannot speak for this host. `gh auth login`; `glab auth login --hostname <host>` |
-| 6 | nothing — `/waybill:cleanup` ships with Waybill | it assumes the request was already merged on the forge and verifies that with plain git, so there is no `gh`, no `glab`, and no auth to arrange |
+| 3, 4, 5 | the `openspec` CLI, and a per-project `openspec init` | `npm i -g @fission-ai/openspec` |
+| 3, 4, 5 | the `opsx:*` commands the `/spec:*` commands invoke | written into `<project>/.claude/commands/opsx/` by `openspec init --tools claude` — an init for another tool alone (OpenCode, say) leaves them out, which `waybill doctor` reports |
+| 6 | `gh` **or** `glab` — neither mandatory | `/waybill:review` ships with Waybill and runs with neither installed; it offers the browser instead. But the *stamp* asks the forge, so with neither able to answer the leg stays current with a warning naming which of the two it is: nothing on `PATH`, or something on `PATH` that cannot speak for this host. `gh auth login`; `glab auth login --hostname <host>` |
+| 7 | nothing — `/waybill:cleanup` ships with Waybill | it assumes the request was already merged on the forge and verifies that with plain git, so there is no `gh`, no `glab`, and no auth to arrange |
 
 ### `waybill doctor`
 
@@ -346,7 +353,7 @@ Every `FAIL` and every `WARN` carries the command that closes it; `ok` and `info
 exits 1 if and only if some check is `FAIL`, so a script has one condition to test. `info` rows are
 not problems — an absent bookings overlay is the steady state on a personal machine.
 
-Leg 6 is the one most likely to be wrong for you anyway. `/waybill:cleanup` never merges — it
+Leg 7 is the one most likely to be wrong for you anyway. `/waybill:cleanup` never merges — it
 retires a branch someone else already merged. If your habit is to merge from the terminal, rebook
 that leg; the overlay below is how, and `examples/mar-cleanup.md` is a worked one.
 
@@ -424,6 +431,13 @@ Two worked examples ship in `examples/`:
 They live in `examples/` rather than in `bookings/` on purpose. Two bookings claiming one leg is a
 hard error — Waybill refuses to guess which one you meant — so an alternative that shipped beside
 the booking it replaces would break every command on install.
+
+Rebooking `execute` away from OpenSpec means rebooking `archive` too. Waybill never skips a leg on
+its own, so with no OpenSpec change to archive a docket stays on the archive leg until a booking of
+yours stamps it. And an execute stamp has to keep passing once the change is archived: one that reads
+only the active `openspec/changes/*/` directories un-stamps the moment the archive leg moves the
+change, and the docket falls back to execute. `superpowers-execute.md` stamps on
+`openspec/changes/**/tasks.md`, as the shipped booking does, which covers both.
 
 ## The vendored `/spec:*` commands
 

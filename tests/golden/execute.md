@@ -1,5 +1,5 @@
 ```text
-feat/thing · leg 4 of 6 (execute)
+feat/thing · leg 4 of 7 (execute)
   ✓ bay  ✓ ideate  ✓ specify
   ▶ execute (1 of 3 tasks)
 ```

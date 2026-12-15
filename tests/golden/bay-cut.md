@@ -5,7 +5,7 @@ ENTER BAY: /repo/.claude/worktrees/waybill-feat-thing
 BRIEF: ideate /repo/.claude/worktrees/waybill-feat-thing/.waybill/handoff/ideate.html
 
 ```text
-feat/thing · leg 2 of 6 (ideate)
+feat/thing · leg 2 of 7 (ideate)
   ✓ bay
   ▶ ideate
 ```
