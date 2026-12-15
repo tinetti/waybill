@@ -11,13 +11,13 @@ iterating, and keep `npm test` for section boundaries.
 | §4 command files | `node --test tests/commands.test.js` | 0.2s |
 | every section boundary | `npm test` | 50s |
 
-Acceptance checks live in `docs/ideation/paste-ready-waybills/contract-data.json`. Run them all with
-`node ~/.claude/plugins/cache/nicknisi/ideation/0.26.1/scripts/verify.mjs docs/ideation/paste-ready-waybills/contract-data.json`.
+Acceptance checks live in `docs/ideation/archive/2026-09-10-paste-ready-waybills/contract-data.json`. Run them all with
+`node ~/.claude/plugins/cache/nicknisi/ideation/0.26.1/scripts/verify.mjs docs/ideation/archive/2026-09-10-paste-ready-waybills/contract-data.json`.
 Against the pre-implementation tree the run reads `pass=2 fail=8 judgment=1 commits=0/1`. The 8
 failures are by design: each one is an acceptance gate. Never edit a check to make it pass.
 
 The exact output shapes, expected strings and file:line anchors are in
-`docs/ideation/paste-ready-waybills/spec.md` §1–§5. Each task below quotes the part it needs.
+`docs/ideation/archive/2026-09-10-paste-ready-waybills/spec.md` §1–§5. Each task below quotes the part it needs.
 
 ## 1. The handover command list, plain rendering
 
@@ -60,7 +60,7 @@ The exact output shapes, expected strings and file:line anchors are in
   `grep -qx '/model opus' tests/golden/execute.txt && grep -qx '/effort high' tests/golden/execute.txt`
   exits 0.
 - [x] 1.5 Section boundary: `npm test` passes. Commit (`feat: list the handover as commands in the
-  plain waybill`, body naming `docs/ideation/paste-ready-waybills/spec.md`).
+  plain waybill`, body naming `docs/ideation/archive/2026-09-10-paste-ready-waybills/spec.md`).
 
 ## 2. Markdown renderer
 
@@ -194,7 +194,7 @@ The exact output shapes, expected strings and file:line anchors are in
 - [x] 6.1 `npm test` passes on the final tree. Delegate the run to `test-runner`, and report pass/fail
   and any failures only.
 - [x] 6.2 Run the contract's verify command (§0). Verify: it reads `fail=0` and `commits=1/1`. If
-  COMMITS reads `0/1`, no commit message names `docs/ideation/paste-ready-waybills/spec.md`; amend
+  COMMITS reads `0/1`, no commit message names `docs/ideation/archive/2026-09-10-paste-ready-waybills/spec.md`; amend
   the latest commit on this branch, or add one that does.
 - [x] 6.3 Read `node src/cli.js next` and `node src/cli.js next --markdown` in this worktree by eye.
   Verify: the plain output lists unindented commands, and the markdown output has one fence per

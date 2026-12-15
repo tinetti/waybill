@@ -6,7 +6,7 @@ where the author has no memory to fall back on. The command surface just changed
 new-bay-and-fleet added `new` and renamed `start` to `bay` with no alias. Recovering a six-leg
 route and a glossary that fit on one screen still means re-reading a 13.8K README.
 
-Source: the approved contract and spec in `docs/ideation/waybill-help/`. Their prerequisite gate,
+Source: the approved contract and spec in `docs/ideation/archive/2026-09-08-waybill-help/`. Their prerequisite gate,
 new-bay-and-fleet, has landed and is archived: `new` and `bay` both appear in `waybill --help`.
 
 ## What Changes

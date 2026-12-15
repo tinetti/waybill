@@ -1,6 +1,6 @@
 ## Context
 
-See proposal.md — Why. The detailed implementation spec is `docs/ideation/paste-ready-waybills/spec.md`,
+See proposal.md — Why. The detailed implementation spec is `docs/ideation/archive/2026-09-10-paste-ready-waybills/spec.md`,
 and the acceptance checks are in `contract-data.json` next to it. This document records the design
 decisions and the state of the tree they were checked against.
 
@@ -117,7 +117,7 @@ The regenerated diff is still reviewed by eye.
 - [Merge conflict with `ideation/waybill-help`] → That branch edits USAGE, `tests/commands.test.js`
   and `README.md`. Add only one Options row to USAGE and do not touch its Commands block.
 - [The contract's COMMITS check wants a commit that names the spec path] → The implementation
-  commit message must reference `docs/ideation/paste-ready-waybills/spec.md`. Verify reports
+  commit message must reference `docs/ideation/archive/2026-09-10-paste-ready-waybills/spec.md`. Verify reports
   `commits=0/1` until one does.
 - [The paste behaviour is only observable in a real client] → A judgment check has the operator run
   `/waybill:next` in the desktop app. It is a human step, and tasks.md lists it last.
