@@ -2,7 +2,9 @@
   "projectName": "Pitwall",
   "slug": "pitwall",
   "date": "2026-08-24",
-  "status": "Approved",
+  "status": "Superseded",
+  "closed": "2026-12-14",
+  "outcome": "Shipped, then renamed to Waybill in da1097d and the route cut to six legs in c90a2eb.",
   "gates": {
     "dimensions": [
       {

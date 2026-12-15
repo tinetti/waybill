@@ -2,7 +2,9 @@
   "projectName": "Waybill Guide",
   "slug": "waybill-guide",
   "date": "2026-09-10",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped; its OpenSpec change add-help-card was archived 2026-10-07.",
   "supersedes": null,
   "gates": {
     "dimensions": [

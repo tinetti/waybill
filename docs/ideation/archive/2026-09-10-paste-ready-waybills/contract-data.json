@@ -2,7 +2,9 @@
   "projectName": "Paste-Ready Waybills",
   "slug": "paste-ready-waybills",
   "date": "2026-09-10",
-  "status": "Approved",
+  "status": "Superseded",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 4860998, then its fences reshaped by 90edd4b and 6cff302.",
   "gates": {
     "dimensions": [
       {

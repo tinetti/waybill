@@ -2,7 +2,9 @@
   "projectName": "new, bay, and the fleet view",
   "slug": "new-bay-and-fleet",
   "date": "2026-09-09",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in dc6df82 (#14); the verifier's suite-count check is stale, not a regression.",
   "supersedes": null,
   "gates": {
     "dimensions": [

@@ -2,7 +2,9 @@
   "projectName": "Help in plugin form, and a bay you land in",
   "slug": "help-plugin-form",
   "date": "2026-09-30",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped; every contract check verifies clean.",
   "gates": {
     "dimensions": [
       {

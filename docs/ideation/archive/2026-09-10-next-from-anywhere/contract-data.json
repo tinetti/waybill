@@ -2,7 +2,9 @@
   "projectName": "Next From Anywhere",
   "slug": "next-from-anywhere",
   "date": "2026-09-10",
-  "status": "Approved",
+  "status": "Superseded",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 90edd4b, then legs renamed in c90a2eb and help reworked in d52c867.",
   "gates": {
     "dimensions": [
       {

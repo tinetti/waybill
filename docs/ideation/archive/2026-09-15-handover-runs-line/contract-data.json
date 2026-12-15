@@ -2,7 +2,9 @@
   "projectName": "Handover Runs Line",
   "slug": "handover-runs-line",
   "date": "2026-09-15",
-  "status": "Approved",
+  "status": "Superseded",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 6cff302, then ideate became a wrapped leg in c90a2eb.",
   "gates": {
     "dimensions": [
       {

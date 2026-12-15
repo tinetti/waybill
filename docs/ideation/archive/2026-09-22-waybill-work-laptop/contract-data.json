@@ -2,7 +2,9 @@
   "projectName": "Waybill on the Work Laptop",
   "slug": "waybill-work-laptop",
   "date": "2026-09-22",
-  "status": "Approved",
+  "status": "Superseded",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 0c5c5fc (#34) and f4e2113 (#37), then its leg count superseded by c90a2eb.",
   "approvedOn": "2026-09-22",
   "supersedes": null,
   "gates": {

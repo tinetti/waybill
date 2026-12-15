@@ -2,7 +2,9 @@
   "projectName": "Bang-line exit guard",
   "slug": "bang-line-exit-guard",
   "date": "2026-09-10",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped; every contract check verifies clean.",
   "approvedOn": "2026-09-10",
   "gates": {
     "dimensions": [

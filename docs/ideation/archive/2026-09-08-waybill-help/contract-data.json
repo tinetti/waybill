@@ -2,7 +2,9 @@
   "projectName": "Waybill Help Card",
   "slug": "waybill-help",
   "date": "2026-09-08",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 5b6145c (#12).",
   "supersedes": null,
   "gates": {
     "dimensions": [

@@ -2,7 +2,9 @@
   "projectName": "Leg Renames and a Six-Leg Route",
   "slug": "leg-renames",
   "date": "2026-09-29",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped; every contract check verifies clean.",
   "approvalMode": "express",
   "branch": "feat/leg-renames",
   "gates": {

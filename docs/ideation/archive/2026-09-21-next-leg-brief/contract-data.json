@@ -2,7 +2,9 @@
   "projectName": "Next-Leg Brief",
   "slug": "next-leg-brief",
   "date": "2026-09-21",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped in 3eab093 (#41) and b54a08b (#45); OpenSpec add-next-leg-brief archived 2026-12-14.",
   "gates": {
     "dimensions": [
       {

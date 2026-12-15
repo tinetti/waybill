@@ -2,7 +2,9 @@
   "projectName": "Waybill Fleet",
   "slug": "waybill-fleet",
   "date": "2026-09-24",
-  "status": "Approved",
+  "status": "Complete",
+  "closed": "2026-12-14",
+  "outcome": "Shipped; every contract check verifies clean.",
   "supersedes": null,
   "gates": {
     "dimensions": [
