@@ -48,12 +48,12 @@
 
 ## 4. `/spec:archive` unattended wrapper
 
-- [ ] 4.1 In `commands/spec/archive.md`, widen the frontmatter to `allowed-tools: Skill, Edit, Write, Bash(openspec:*), Bash(mkdir:*), Bash(mv:*), Bash(git add:*), Bash(git commit:*), Bash(git status:*)`. Keep `model: sonnet` and `effort: low`. Verify: the contract's allowed-tools loop exits 0:
+- [x] 4.1 In `commands/spec/archive.md`, widen the frontmatter to `allowed-tools: Skill, Edit, Write, Bash(openspec:*), Bash(mkdir:*), Bash(mv:*), Bash(git add:*), Bash(git commit:*), Bash(git status:*)`. Keep `model: sonnet` and `effort: low`. Verify: the contract's allowed-tools loop exits 0:
 
   ```
   f=$(grep -E '^allowed-tools:' commands/spec/archive.md); for t in 'Skill' 'Edit' 'Write' 'Bash(openspec' 'Bash(mkdir' 'Bash(mv' 'Bash(git add' 'Bash(git commit'; do printf '%s' "$f" | grep -qF "$t" || exit 1; done
   ```
-- [ ] 4.2 Rewrite the body of `commands/spec/archive.md`.
+- [x] 4.2 Rewrite the body of `commands/spec/archive.md`.
   - Keep the guards for a missing `openspec/` and for `opsx:archive` that can't be resolved.
   - Pass `$ARGUMENTS` to `opsx:archive` as the change id. If it is empty and more than one change is active, stop and report.
   - Pre-answer the prompts:
@@ -66,8 +66,8 @@
   - End by confirming `git status --porcelain` is empty.
 
   Verify: `grep -q 'Sync now' commands/spec/archive.md && grep -q 'Archive now' commands/spec/archive.md && grep -qi 'cancel' commands/spec/archive.md` exits 0.
-- [ ] 4.3 Check the tests that pin command files against the new frontmatter and body: `tests/commands.test.js`, `tests/frontmatter.test.js` and `tests/bang-lines.test.js`. Update a pin only where it records the old `allowed-tools`. Verify: `node --test tests/commands.test.js tests/frontmatter.test.js tests/bang-lines.test.js` passes.
-- [ ] 4.4 Read the finished `commands/spec/archive.md`. Confirm that the blocked-sync, incomplete-artifacts and failed-commit paths each end in a report and a stop, and that none archives or commits past them. Verify: these paths are a judgment check and are not exercised. Note the result in the commit body.
+- [x] 4.3 Check the tests that pin command files against the new frontmatter and body: `tests/commands.test.js`, `tests/frontmatter.test.js` and `tests/bang-lines.test.js`. Update a pin only where it records the old `allowed-tools`. Verify: `node --test tests/commands.test.js tests/frontmatter.test.js tests/bang-lines.test.js` passes.
+- [x] 4.4 Read the finished `commands/spec/archive.md`. Confirm that the blocked-sync, incomplete-artifacts and failed-commit paths each end in a report and a stop, and that none archives or commits past them. Verify: these paths are a judgment check and are not exercised. Note the result in the commit body.
 
 ## 5. Help card
 
