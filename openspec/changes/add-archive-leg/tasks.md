@@ -126,7 +126,7 @@
   Verify: `node --test tests/guide.test.js` passes.
 - [x] 8.5 In the `bookings/waybill-review.md` body (`:10-11`), change "Every box in the tasks list is ticked, so the work is done" to also say the change is archived. Verify: `node --test tests/bookings.test.js` passes.
 - [x] 8.6 In `src/fleet.js`, change `:28` and `:36` "leg 6 is stamped only once the bay is gone" → leg 7. In `src/doctor.js`, change the `:173` comment "Legs 5 and 6" → legs 3 and 4, to match the detail string at `:187`. Verify: `grep -rniE '\blegs? [0-9]' src` hits name the right legs.
-- [ ] 8.7 Add an `## Unreleased` entry to `CHANGELOG.md`, following the convention at `:32-34`. It is a `###` headline paragraph marked **BREAKING**, and it says three things:
+- [x] 8.7 Add an `## Unreleased` entry to `CHANGELOG.md`, following the convention at `:32-34`. It is a `###` headline paragraph marked **BREAKING**, and it says three things:
   - the route is now seven legs, with `archive` between execute and review;
   - an overlay that rebooks execute away from OpenSpec must also rebook `archive`;
   - any execute stamp that reads active change directories must also accept an archived change, as `examples/superpowers-execute.md` now does.
@@ -135,7 +135,7 @@
 
 ## 9. Verification
 
-- [ ] 9.1 Verify: `! grep -rniwE 'six legs|all six|there are six|of 6' README.md docs/guide src commands bookings` exits 0.
-- [ ] 9.2 Read every hit of `grep -rniE '\blegs? [0-9]' README.md src docs/guide` and confirm each names the right leg under the seven-leg route. Verify: this is a judgment check. Note the result in the commit body.
-- [ ] 9.3 Verify: `node --test tests/` exits 0. This is the full suite, the only gate, because the repo has no lint, typecheck or CI. Then `openspec validate add-archive-leg --strict` reports the change valid.
-- [ ] 9.4 Confirm that the dogfood steps in design.md (decision 8) still match the wrapper's final name and argument. If they don't, update them. The archive leg runs this check, and the review leg copies the result into the PR description. Tick this box during execute, once the steps are confirmed. The dogfood run itself is not a task, because execute cannot finish while a task waits on archive. Verify: the decision 8 steps name `/waybill:spec:archive add-archive-leg` and `node bin/waybill next --json`.
+- [x] 9.1 Verify: `! grep -rniwE 'six legs|all six|there are six|of 6' README.md docs/guide src commands bookings` exits 0.
+- [x] 9.2 Read every hit of `grep -rniE '\blegs? [0-9]' README.md src docs/guide` and confirm each names the right leg under the seven-leg route. Verify: this is a judgment check. Note the result in the commit body.
+- [x] 9.3 Verify: `node --test tests/` exits 0. This is the full suite, the only gate, because the repo has no lint, typecheck or CI. Then `openspec validate add-archive-leg --strict` reports the change valid.
+- [x] 9.4 Confirm that the dogfood steps in design.md (decision 8) still match the wrapper's final name and argument. If they don't, update them. The archive leg runs this check, and the review leg copies the result into the PR description. Tick this box during execute, once the steps are confirmed. The dogfood run itself is not a task, because execute cannot finish while a task waits on archive. Verify: the decision 8 steps name `/waybill:spec:archive add-archive-leg` and `node bin/waybill next --json`.

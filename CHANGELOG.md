@@ -6,6 +6,28 @@ whatever has not shipped yet.
 
 ## Unreleased
 
+### BREAKING: an archive leg between execute and review, which overlays must rebook too
+
+The route is now seven legs — `bay`, `ideate`, `specify`, `execute`, `archive`, `review`,
+`cleanup`. The new `archive` leg runs `/spec:archive` (sonnet, low effort, no `/clear`) once every
+task is ticked: it syncs the change's delta specs into `openspec/specs/`, moves the change under
+`openspec/changes/archive/` and commits both, so the pull request ships the archive with the code
+and the trunk no longer collects shipped changes that still read as active. `/spec:archive` now
+runs unattended — it answers OpenSpec's archive prompts itself, cancels and reports rather than
+archive unsynced specs or unfinished work, and leaves a clean tree. The leg is stamped by an
+archived `tasks.md` in the branch's own diff, so a change archived on the trunk never counts. Review
+is now leg 6 and cleanup leg 7; dockets already past execute land on `archive` after upgrading.
+
+An overlay that rebooks `execute` away from OpenSpec must also rebook `archive`. Waybill never skips
+a leg on its own, so without an archive booking of yours such a docket stops at the archive leg and
+stays there.
+
+An execute stamp that reads only the active `openspec/changes/*/` directories must also accept an
+archived change, or it un-stamps the moment the archive leg moves the change and the docket falls
+back to execute. `examples/superpowers-execute.md` now does this: its `stampCmd` is replaced by
+`stampPath: openspec/changes/**/tasks.md`, the same stamp the shipped execute booking uses. Copies
+of the old example in an overlay need the same change.
+
 ### `/waybill:bay` offers branches only origin has, and checks them out from origin
 
 `waybill bay --list` now lists every branch origin has that this clone has no local branch for,
