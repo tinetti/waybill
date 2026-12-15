@@ -525,7 +525,7 @@ describe('`/waybill:bay` with and without a branch', () => {
     // Each invocation is matched up to its last argument and no further, so a redirect or `||`
     // appended after it — the shape the exit-guard change gives every `!` line — still passes.
     const line = bangLine('bay.md');
-    assert.match(line, /if \[ -z "\$ARGUMENTS" \]; then node "\$\{CLAUDE_PLUGIN_ROOT\}\/src\/cli\.js" bay --list\b/);
+    assert.match(line, /if \[ -z "\$ARGUMENTS" \]; then \{ node "\$\{CLAUDE_PLUGIN_ROOT\}\/src\/cli\.js" bay --list\b/);
     assert.match(line, /else node "\$\{CLAUDE_PLUGIN_ROOT\}\/src\/cli\.js" bay --markdown "\$ARGUMENTS"/);
     // The plugin-root guard is still the outermost test, so a broken install reports itself once
     // rather than once per branch of the argument test.
@@ -542,6 +542,23 @@ describe('`/waybill:bay` with and without a branch', () => {
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stderr, '');
     assert.match(result.stdout, /^SELECT A BRANCH:\n {2}feat\/picked · no bay\n/);
+  });
+
+  it('marks only the argument-less run as a menu to ask from, so `--list` is shown and not asked', () => {
+    const repo = createRepo();
+    git(repo, ['branch', 'feat/picked']);
+
+    const asked = runBang('bay.md', '', repo);
+    const listed = runBang('bay.md', '--list', repo);
+
+    assert.match(asked.stdout, /^SELECT A BRANCH:\n/);
+    assert.match(asked.stdout, /\nASK WHICH BRANCH\n$/);
+    assert.match(listed.stdout, /^SELECT A BRANCH:\n/);
+    assert.doesNotMatch(listed.stdout, /ASK WHICH BRANCH/);
+    assert.ok(
+      fs.readFileSync(path.join(COMMANDS, 'bay.md'), 'utf8').includes('`ASK WHICH BRANCH`'),
+      'commands/bay.md does not key the menu on `ASK WHICH BRANCH`',
+    );
   });
 
   it('actually runs: a named branch still cuts its bay', () => {

@@ -35,6 +35,9 @@ An empty argument is routed to `bay --list` instead, which changes nothing and p
 `SELECT A BRANCH:` menu for the Task below to offer. It is routed here, in the shell, rather than
 by teaching the CLI that `bay ""` means "list": a bare `waybill bay` typed in a terminal is still a
 usage error, and should stay one — the menu is only useful where there is a session to ask with.
+Only that empty-argument path echoes `ASK WHICH BRANCH` after the list, so an explicit
+`/waybill:bay --list` (which reaches `bay --markdown --list`) prints the same list unmarked, and the
+Task shows it rather than asking.
 
 No `:-.` fallback on `CLAUDE_PLUGIN_ROOT`, for the same reason as `next`: falling back to the
 operator's cwd points the command at `./src/cli.js` in *their* repository, where it does not exist.
@@ -46,7 +49,7 @@ session and the Task below still renders. `bay --list` exits 0 even with nothing
 branch menu never carries the marker.
 -->
 
-!`if [ -f "${CLAUDE_PLUGIN_ROOT}/src/cli.js" ]; then if [ -z "$ARGUMENTS" ]; then node "${CLAUDE_PLUGIN_ROOT}/src/cli.js" bay --list 2>&1 || echo "waybill: exited $?"; else node "${CLAUDE_PLUGIN_ROOT}/src/cli.js" bay --markdown "$ARGUMENTS" 2>&1 || echo "waybill: exited $?"; fi; else echo "waybill: CLAUDE_PLUGIN_ROOT is unset or does not point at the Waybill plugin directory — cannot locate src/cli.js"; fi`
+!`if [ -f "${CLAUDE_PLUGIN_ROOT}/src/cli.js" ]; then if [ -z "$ARGUMENTS" ]; then { node "${CLAUDE_PLUGIN_ROOT}/src/cli.js" bay --list && echo "ASK WHICH BRANCH"; } 2>&1 || echo "waybill: exited $?"; else node "${CLAUDE_PLUGIN_ROOT}/src/cli.js" bay --markdown "$ARGUMENTS" 2>&1 || echo "waybill: exited $?"; fi; else echo "waybill: CLAUDE_PLUGIN_ROOT is unset or does not point at the Waybill plugin directory — cannot locate src/cli.js"; fi`
 
 ## Task
 
@@ -107,10 +110,14 @@ question because it seems thin.
 
 ### When I named no branch
 
-The exception to all of the above is keyed on exact strings, not on your reading of the situation.
-If the block contains the literal `SELECT A BRANCH:`, or begins `no branches besides`, it is not a
-waybill: I ran `/waybill:bay` without a branch, nothing has been created, and there is no context to
-protect yet. Do not show that block; ask instead, in these three steps.
+The exception to all of the above is keyed on an exact string, not on your reading of the situation.
+If the block's last line is the literal `ASK WHICH BRANCH`, it is not a waybill: I ran
+`/waybill:bay` without a branch, nothing has been created, and there is no context to protect yet.
+Do not show that block; ask instead, in these three steps, from the list above that line — it
+contains `SELECT A BRANCH:` or begins `no branches besides`.
+
+Without that line, a `SELECT A BRANCH:` list or a `no branches besides` answer is one I asked for
+with `--list`: show it verbatim, ask nothing, and stop.
 
 **1. Ask me which branch.**
 
