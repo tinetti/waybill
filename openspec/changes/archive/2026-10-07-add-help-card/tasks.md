@@ -146,7 +146,7 @@
 - [x] 7.1 Run the full suite, `node --test tests/`. It passes, and the count is the task 1.2 baseline
   plus the new tests. Run it through the `test-runner` agent and record the pass/fail summary.
 - [x] 7.2 Run every contract success-criterion check from
-  `docs/ideation/waybill-help/contract.md` lines 27-38, including each `--test-name-pattern` command
+  `docs/ideation/archive/2026-09-08-waybill-help/contract.md` lines 27-38, including each `--test-name-pattern` command
   and its `grep` twin. Each exits 0. List any that do not.
 - [x] 7.3 Manual check: `node bin/waybill help` in an 80×45 terminal. The columns align and the page
   fits without scrolling or wrapping. Then read it cold on the trunk and confirm you can get from the

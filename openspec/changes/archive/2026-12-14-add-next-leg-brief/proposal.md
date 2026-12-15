@@ -9,7 +9,7 @@ ideate session settled beyond what reached `contract.md` is lost too.
 
 Waybill is deterministic Node with no model. It can assemble the facts it infers, but it cannot
 summarise a conversation; that has to be written by the session finishing the previous leg, before
-its `/clear`. Source: `docs/ideation/next-leg-brief/contract.md` (approved 2026-09-21), translated
+its `/clear`. Source: `docs/ideation/archive/2026-09-21-next-leg-brief/contract.md` (approved 2026-09-21), translated
 onto the six-leg route that landed in #39 — see `design.md` for every deviation.
 
 ## What Changes

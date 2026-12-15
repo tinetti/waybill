@@ -14,8 +14,8 @@ only — it is 7x the slowest scoped run and nothing in the inner loop needs it.
 | §6 session-facing command files | `node --test tests/commands.test.js` | 0.2s |
 | §7 and every section boundary | `npm test` | 36.5s |
 
-Acceptance checks live in `docs/ideation/new-bay-and-fleet/contract-data.json`; run them all with
-`node ~/.claude/plugins/cache/nicknisi/ideation/0.26.1/scripts/verify.mjs docs/ideation/new-bay-and-fleet/contract-data.json`.
+Acceptance checks live in `docs/ideation/archive/2026-09-09-new-bay-and-fleet/contract-data.json`; run them all with
+`node ~/.claude/plugins/cache/nicknisi/ideation/0.26.1/scripts/verify.mjs docs/ideation/archive/2026-09-09-new-bay-and-fleet/contract-data.json`.
 10 of the 16 command checks fail against the pre-implementation tree by design — that is what makes
 them acceptance gates rather than descriptions.
 
@@ -168,7 +168,7 @@ section after it is written against final verb names.
   - `/waybill:status` — stdout, exit 0. The `` ! `` line ran, its stdout replaced the line in the
     file, and the `## Task` section loaded. This is the baseline: the mechanism works, and it is not
     blocked by the `if … fi` permission question recorded at
-    `docs/ideation/pitwall/run-2026-08-24.json:64`.
+    `docs/ideation/archive/2026-08-24-pitwall/run-2026-08-24.json:64`.
   - `/waybill:start --help` — stdout, exit 0, reached through the same `"$ARGUMENTS"` interpolation.
     Same result. This is the control that rules out the argument path as the variable.
   - `/waybill:start` with an empty branch name — **stderr, exit 2**, and no git call at all: `start`

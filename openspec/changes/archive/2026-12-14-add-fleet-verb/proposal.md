@@ -6,7 +6,7 @@ of which branch was cut from which, and no visibility past the current checkout.
 5–10 dockets across several repositories, so starting the day means running `status` in each one in
 turn and reconstructing the picture by hand.
 
-Source: the approved contract and specs in `docs/ideation/waybill-fleet/`. Phases 1–3 landed the
+Source: the approved contract and specs in `docs/ideation/archive/2026-09-24-waybill-fleet/`. Phases 1–3 landed the
 model — multi-repository discovery, deferrable execute progress, the two age columns, stacked-branch
 detection, and the tmux/`ps` signals. This change is the surface that renders it.
 

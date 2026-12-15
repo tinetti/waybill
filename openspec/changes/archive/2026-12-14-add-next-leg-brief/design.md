@@ -1,7 +1,7 @@
 ## Context
 
 See `proposal.md` for motivation. The source is the approved ideation contract at
-`docs/ideation/next-leg-brief/` (`contract.md`, `spec-phase-1.md`, `spec-phase-2.md`). That contract
+`docs/ideation/archive/2026-09-21-next-leg-brief/` (`contract.md`, `spec-phase-1.md`, `spec-phase-2.md`). That contract
 was written against a seven-leg route. Since then #39 cut the route to six legs, and this branch was
 fast-forwarded onto it before this proposal was written, so the contract's leg names, file names and
 several of its machine checks no longer match the tree. The translation is recorded under

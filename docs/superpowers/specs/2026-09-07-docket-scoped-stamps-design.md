@@ -20,7 +20,7 @@ In this repository the effect is immediate. On a clean `main`:
       ▶ bay
 
 Every one of those ✓ marks is false. The only contract on disk,
-`docs/ideation/pitwall/contract.md`, is the contract for building Waybill itself, already merged.
+`docs/ideation/archive/2026-08-24-pitwall/contract.md`, is the contract for building Waybill itself, already merged.
 `ideate` is not stamped at all — it is inferred true because a later leg looks done
 (`src/legs.js:99-101`).
 

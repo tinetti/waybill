@@ -64,5 +64,5 @@ markdown for `new`, `status` or the SELECT A DOCKET menu.
 - **Unchanged**: `--json` output, the inferred state, bookings, the fleet and `status`.
 - **Coordination**: the in-flight `ideation/waybill-help` branch edits `src/cli.js` USAGE,
   `tests/commands.test.js` and `README.md`; whichever branch merges second rebases those three files.
-- **Source of truth**: `docs/ideation/paste-ready-waybills/contract.md` and `spec.md`. Acceptance is
+- **Source of truth**: `docs/ideation/archive/2026-09-10-paste-ready-waybills/contract.md` and `spec.md`. Acceptance is
   judged by `contract-data.json`.

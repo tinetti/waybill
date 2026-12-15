@@ -1,8 +1,8 @@
 ## Context
 
 See proposal.md (Why) for the motivation. The full rationale is in the approved contract,
-`docs/ideation/waybill-help/contract.md`, and the implementation spec,
-`docs/ideation/waybill-help/spec.md`. This design does not repeat that material. It records how the
+`docs/ideation/archive/2026-09-08-waybill-help/contract.md`, and the implementation spec,
+`docs/ideation/archive/2026-09-08-waybill-help/spec.md`. This design does not repeat that material. It records how the
 spec maps onto the code as it stands today, after new-bay-and-fleet landed and the branch was rebased
 onto `main`, and it records the gap decisions made while drafting.
 

@@ -5,7 +5,7 @@
 not, so after it cuts or finds a bay the session is still standing in the main checkout, and the
 operator has to `/clear` and paste the waybill's last line just to get into the bay they asked for.
 
-Source: the approved contract and specs in `docs/ideation/help-plugin-form/`.
+Source: the approved contract and specs in `docs/ideation/archive/2026-09-30-help-plugin-form/`.
 
 ## What Changes
 
