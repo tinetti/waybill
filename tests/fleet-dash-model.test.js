@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { resolveLeg } from '../src/inference.js';
 import { BUILTIN_BOOKINGS, loadBookings } from '../src/bookings.js';
-import { LEGS } from '../src/legs.js';
+import { BOOKABLE_IDS } from '../src/legs.js';
 import { scanFleet } from '../src/scan.js';
 import {
   addWorktree,
@@ -20,11 +20,11 @@ import {
   writeFile,
 } from './helpers/repo-fixture.js';
 import { CHANGE_ID, executeFixture } from './fixtures/execute.js';
-import { specsFixture } from './fixtures/specs.js';
+import { specifyFixture } from './fixtures/specify.js';
 
 after(cleanupAll);
 
-const KNOWN_LEGS = LEGS.map((leg) => leg.id);
+const KNOWN_LEGS = BOOKABLE_IDS;
 
 /** A `PATH` with the real openspec CLI removed, so a developer's install cannot decide a result. */
 const absent = () => pathWithout('openspec');
@@ -111,13 +111,13 @@ describe('FleetModel', () => {
     const root = tempRoot();
     const repo = createRepo({ root, name: 'broken' });
     addWorktree(repo, 'feat/one');
-    writeFile(path.join(repo, '.waybill', 'bookings', 'bad.md'), '---\nleg: contract\n---\nno command\n');
+    writeFile(path.join(repo, '.waybill', 'bookings', 'bad.md'), '---\nleg: ideate\n---\nno command\n');
     git(repo, ['config', 'waybill.bookingsdir', '.waybill/bookings']);
 
     const model = withEnv({ WAYBILL_BOOKINGS_DIR: undefined }, () => scanFleet(root, { depth: 1 }));
     const [entry] = model.repos;
 
-    assert.equal(entry.bookings.get('contract').command, '/ideation:ideation');
+    assert.equal(entry.bookings.get('ideate').command, '/ideation:ideation');
     assert.equal(entry.warnings.length, 1);
     assert.match(entry.warnings[0], /bookings/);
   });
@@ -178,14 +178,14 @@ describe('deferred execute progress', () => {
     const bookings = new Map([
       ...loadBookings(BUILTIN_BOOKINGS, { knownLegs: KNOWN_LEGS }),
       [
-        'specs',
+        'specify',
         {
-          leg: 'specs',
+          leg: 'specify',
           command: '/s',
           model: 'm',
           stampPath: 'docs/ideation/*/contract.md',
           body: '',
-          path: '<specs>',
+          path: '<specify>',
         },
       ],
       ['execute', { leg: 'execute', command: '/e', model: 'm', stampCmd: 'exit 1', body: '', path: '<execute>' }],
@@ -193,7 +193,7 @@ describe('deferred execute progress', () => {
     const stub = stubPath('exit 1');
 
     const deferred = await withPathAsync(stub, () => {
-      const state = resolveLeg(specsFixture().dir, bookings, { deferProgress: true });
+      const state = resolveLeg(specifyFixture().dir, bookings, { deferProgress: true });
       assert.equal(state.leg, 'execute');
       assert.equal(state.changeId, null);
       return state.progressPending();

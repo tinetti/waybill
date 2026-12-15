@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { LEGS } from './legs.js';
+import { BOOKABLE_IDS } from './legs.js';
 import { BUILTIN_BOOKINGS, loadBookings, resolveBookings } from './bookings.js';
 import { defaultBranch, mainCheckout } from './repo.js';
 import { fleet, hasOpenDocket } from './fleet.js';
@@ -40,7 +40,7 @@ import { activityFor, childIndex, snapshot } from './procs.js';
 const DEFAULT_DEPTH = 4;
 
 /** The legs a booking may be declared for, resolved once rather than per repository. */
-const KNOWN_LEGS = { knownLegs: LEGS.map((leg) => leg.id) };
+const KNOWN_LEGS = { knownLegs: BOOKABLE_IDS };
 
 /**
  * @param {string} dir

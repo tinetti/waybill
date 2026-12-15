@@ -168,7 +168,7 @@ describe('bar', () => {
 
 describe('renderFleetDashboard', () => {
   it('is a pure function of the model and the clock', () => {
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])]);
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])]);
     assert.equal(renderFleetDashboard(fleet, NOW), renderFleetDashboard(fleet, NOW));
     // And the clock genuinely is the parameter: a renderer reaching for `Date.now()` would answer
     // the same for both of these.
@@ -178,8 +178,8 @@ describe('renderFleetDashboard', () => {
   it('heads the frame with the counts, including what was scanned and dropped', () => {
     const fleet = model(
       [
-        repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })]),
-        repo('emre-team', [docket('fix/b', { index: 3, leg: 'refine' })]),
+        repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })]),
+        repo('emre-team', [docket('fix/b', { index: 2, leg: 'ideate' })]),
       ],
       { scanned: 34 },
     );
@@ -187,14 +187,14 @@ describe('renderFleetDashboard', () => {
   });
 
   it('says it in the singular for one of each', () => {
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])], { scanned: 1 });
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])], { scanned: 1 });
     assert.equal(renderFleetDashboard(fleet, NOW).split('\n')[0], 'FLEET  1 docket · 1 repo · 1 scanned');
   });
 
   it('prints the column header exactly once, above the first repo group', () => {
     const fleet = model([
-      repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })]),
-      repo('emre-team', [docket('fix/b', { index: 3, leg: 'refine' })]),
+      repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })]),
+      repo('emre-team', [docket('fix/b', { index: 2, leg: 'ideate' })]),
     ]);
     const lines = renderFleetDashboard(fleet, NOW).split('\n');
     const headers = lines.filter((line) => line.includes('DOCKET') && line.includes('ACTIVITY'));
@@ -205,7 +205,7 @@ describe('renderFleetDashboard', () => {
   it('orders dockets most-idle first within a repo', () => {
     const fleet = model([
       repo('waybill', [
-        docket('feat/fresh', { index: 5, leg: 'specs', idle: NOW - 10 * MINUTE }),
+        docket('feat/fresh', { index: 3, leg: 'specify', idle: NOW - 10 * MINUTE }),
         docket('feat/stale', { index: 2, leg: 'bay', idle: NOW - 12 * DAY }),
         docket('feat/middling', { index: 4, leg: 'contract', idle: NOW - 2 * DAY }),
       ]),
@@ -218,10 +218,10 @@ describe('renderFleetDashboard', () => {
 
   it('groups repos rather than interleaving them, most-stale repo first', () => {
     const fleet = model([
-      repo('fresh-repo', [docket('feat/a', { index: 5, leg: 'specs', idle: NOW - HOUR })]),
+      repo('fresh-repo', [docket('feat/a', { index: 3, leg: 'specify', idle: NOW - HOUR })]),
       repo('stale-repo', [
-        docket('feat/b', { index: 5, leg: 'specs', idle: NOW - 30 * DAY }),
-        docket('feat/c', { index: 5, leg: 'specs', idle: NOW - MINUTE }),
+        docket('feat/b', { index: 3, leg: 'specify', idle: NOW - 30 * DAY }),
+        docket('feat/c', { index: 3, leg: 'specify', idle: NOW - MINUTE }),
       ]),
     ]);
     const body = renderFleetDashboard(fleet, NOW)
@@ -235,8 +235,8 @@ describe('renderFleetDashboard', () => {
     // obeyed the staleness sort would come out exactly reversed.
     const fleet = model([
       repo('waybill', [
-        docket('feat/base', { index: 5, leg: 'specs', idle: NOW - 3 * DAY }),
-        docket('feat/child', { index: 3, leg: 'refine', idle: NOW - MINUTE, stackedOn: 'feat/base' }),
+        docket('feat/base', { index: 3, leg: 'specify', idle: NOW - 3 * DAY }),
+        docket('feat/child', { index: 2, leg: 'ideate', idle: NOW - MINUTE, stackedOn: 'feat/base' }),
         docket('feat/grandchild', { index: 2, leg: 'bay', idle: NOW - 20 * DAY, stackedOn: 'feat/child' }),
       ]),
     ]);
@@ -253,7 +253,7 @@ describe('renderFleetDashboard', () => {
 
   it('renders a docket flat when its parent is not in the fleet', () => {
     const fleet = model([
-      repo('waybill', [docket('feat/orphan', { index: 5, leg: 'specs', stackedOn: 'feat/gone' })]),
+      repo('waybill', [docket('feat/orphan', { index: 3, leg: 'specify', stackedOn: 'feat/gone' })]),
     ]);
     const rows = rowsUnder(renderFleetDashboard(fleet, NOW), '  waybill');
     assert.equal(rows.length, 1);
@@ -263,9 +263,9 @@ describe('renderFleetDashboard', () => {
   it('renders every member of a `stackedOn` cycle exactly once instead of hanging', () => {
     const fleet = model([
       repo('waybill', [
-        docket('feat/a', { index: 5, leg: 'specs', stackedOn: 'feat/b' }),
-        docket('feat/b', { index: 5, leg: 'specs', stackedOn: 'feat/a' }),
-        docket('feat/self', { index: 5, leg: 'specs', stackedOn: 'feat/self' }),
+        docket('feat/a', { index: 3, leg: 'specify', stackedOn: 'feat/b' }),
+        docket('feat/b', { index: 3, leg: 'specify', stackedOn: 'feat/a' }),
+        docket('feat/self', { index: 3, leg: 'specify', stackedOn: 'feat/self' }),
       ]),
     ]);
     const rows = rowsUnder(renderFleetDashboard(fleet, NOW), '  waybill');
@@ -276,14 +276,14 @@ describe('renderFleetDashboard', () => {
   });
 
   it('omits the pane column entirely when tmux could not be asked', () => {
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])], { tmux: false });
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])], { tmux: false });
     const frame = renderFleetDashboard(fleet, NOW);
     assert.equal(frame.includes('PANE'), false, frame);
     assert.ok(frame.includes('ACTIVITY'));
   });
 
   it('omits the activity column entirely when ps could not be asked', () => {
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])], { ps: false });
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])], { ps: false });
     const frame = renderFleetDashboard(fleet, NOW);
     assert.equal(frame.includes('ACTIVITY'), false, frame);
     assert.ok(frame.includes('PANE'));
@@ -291,11 +291,11 @@ describe('renderFleetDashboard', () => {
 
   it('distinguishes "we looked and found nothing" from "we could not look"', () => {
     const looked = renderFleetDashboard(
-      model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])]),
+      model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])]),
       NOW,
     );
     const blind = renderFleetDashboard(
-      model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])], { tmux: false, ps: false }),
+      model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])], { tmux: false, ps: false }),
       NOW,
     );
     const row = (frame) => rowsUnder(frame, '  waybill')[0];
@@ -308,13 +308,13 @@ describe('renderFleetDashboard', () => {
     const fleet = model([
       repo('waybill', [
         docket('feat/a', {
-          index: 6,
+          index: 4,
           leg: 'execute',
           pane: { session: 'work', windowIndex: '1', windowName: 'waybill' },
           activity: { kind: 'agent', name: 'claude' },
         }),
         docket('feat/b', {
-          index: 6,
+          index: 4,
           leg: 'execute',
           pane: { session: 'work', windowIndex: '3', windowName: 'emre' },
           activity: { kind: 'busy', command: 'npm test' },
@@ -329,8 +329,8 @@ describe('renderFleetDashboard', () => {
   it('truncates a branch longer than its column instead of pushing every other one out', () => {
     const fleet = model([
       repo('waybill', [
-        docket('feat/short', { index: 5, leg: 'specs' }),
-        docket('feat/a-branch-name-far-longer-than-the-docket-column-allows', { index: 5, leg: 'specs' }),
+        docket('feat/short', { index: 3, leg: 'specify' }),
+        docket('feat/a-branch-name-far-longer-than-the-docket-column-allows', { index: 3, leg: 'specify' }),
       ]),
     ]);
     const rows = rowsUnder(renderFleetDashboard(fleet, NOW), '  waybill');
@@ -342,7 +342,7 @@ describe('renderFleetDashboard', () => {
   it('left-aligns every column down the frame, ages excepted', () => {
     const fleet = model([
       repo('waybill', [
-        docket('feat/a', { index: 5, leg: 'specs', idle: NOW - 3 * DAY }),
+        docket('feat/a', { index: 3, leg: 'specify', idle: NOW - 3 * DAY }),
         docket('fix/bb', { index: LEGS.length, leg: 'cleanup', idle: NOW - DAY }),
       ]),
       repo('other', [docket('feat/ccc', { index: 2, leg: 'bay', idle: NOW - 2 * DAY })]),
@@ -367,7 +367,7 @@ describe('renderFleetDashboard', () => {
 
   it('dashes an age the scan could not resolve', () => {
     const fleet = model([
-      repo('waybill', [docket('feat/a', { index: 5, leg: 'specs', opened: null, idle: null })]),
+      repo('waybill', [docket('feat/a', { index: 3, leg: 'specify', opened: null, idle: null })]),
     ]);
     const frame = renderFleetDashboard(fleet, NOW);
     assert.equal(frame.includes('NaN'), false, frame);
@@ -377,7 +377,7 @@ describe('renderFleetDashboard', () => {
 
   it('carries the scan\'s own warnings rather than dropping them', () => {
     const fleet = model([
-      repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })], ['/projects/waybill: bookings overlay ignored']),
+      repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })], ['/projects/waybill: bookings overlay ignored']),
     ]);
     const frame = renderFleetDashboard(fleet, NOW);
     assert.match(frame, /^WARNINGS:$/m);
@@ -385,7 +385,7 @@ describe('renderFleetDashboard', () => {
   });
 
   it('leaves the live-mode furniture to phase 5', () => {
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])]);
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])]);
     const frame = renderFleetDashboard(fleet, NOW);
     assert.equal(frame.includes('⟳'), false);
     assert.equal(frame.includes('q quit'), false);
@@ -396,7 +396,7 @@ describe('renderFleetDashboard', () => {
 
   it('leaves no trailing whitespace on any line', () => {
     const fleet = model([
-      repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })]),
+      repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })]),
     ]);
     for (const line of renderFleetDashboard(fleet, NOW).split('\n')) {
       assert.equal(line, line.trimEnd(), `trailing whitespace: ${JSON.stringify(line)}`);
@@ -417,15 +417,15 @@ describe('renderFleetDashboard', () => {
             idle: NOW - 9 * DAY,
           }),
           docket('feat/fleet-dashboard', {
-            index: 5,
-            leg: 'specs',
+            index: 3,
+            leg: 'specify',
             opened: NOW - 4 * DAY,
             idle: NOW - 6 * HOUR,
             pane: { session: 'work', windowIndex: '1', windowName: 'waybill' },
             activity: { kind: 'agent', name: 'claude' },
           }),
           docket('feat/nested-bays', {
-            index: 2,
+            index: 1,
             leg: 'bay',
             opened: NOW - 3 * HOUR,
             idle: NOW - 3 * HOUR,
@@ -433,9 +433,9 @@ describe('renderFleetDashboard', () => {
           }),
         ]),
         repo('emre-team', [
-          docket('fix/mr-template', { index: 3, leg: 'refine', opened: NOW - 21 * DAY, idle: NOW - 21 * DAY }),
+          docket('fix/mr-template', { index: 2, leg: 'ideate', opened: NOW - 21 * DAY, idle: NOW - 21 * DAY }),
           docket('feat/batch-resolve', {
-            index: 6,
+            index: 4,
             leg: 'execute',
             opened: NOW - 8 * DAY,
             idle: NOW - 2 * HOUR,
@@ -446,7 +446,7 @@ describe('renderFleetDashboard', () => {
         ]),
         repo('devops-tools', [
           docket('feat/tls-renewal', {
-            index: 6,
+            index: 4,
             leg: 'execute',
             opened: NOW - 2 * DAY,
             idle: NOW - 40 * MINUTE,
@@ -464,7 +464,7 @@ describe('renderFleetDashboard', () => {
     const fleet = model(
       [
         repo('waybill', [
-          docket('feat/fleet-dashboard', { index: 5, leg: 'specs', opened: NOW - 4 * DAY, idle: NOW - 6 * HOUR }),
+          docket('feat/fleet-dashboard', { index: 3, leg: 'specify', opened: NOW - 4 * DAY, idle: NOW - 6 * HOUR }),
         ]),
       ],
       { scanned: 3, tmux: false, ps: false },
@@ -474,8 +474,8 @@ describe('renderFleetDashboard', () => {
 
   it('draws the bar against the leg model rather than a second copy of seven', () => {
     // If a leg is ever added, the denominator in the frame moves with it.
-    const fleet = model([repo('waybill', [docket('feat/a', { index: 5, leg: 'specs' })])]);
-    assert.match(renderFleetDashboard(fleet, NOW), new RegExp(`5/${LEGS.length} specs`));
+    const fleet = model([repo('waybill', [docket('feat/a', { index: 3, leg: 'specify' })])]);
+    assert.match(renderFleetDashboard(fleet, NOW), new RegExp(`3/${LEGS.length} specify`));
     assert.equal(BAR_WIDTH > 0, true);
   });
 });

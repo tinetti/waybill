@@ -7,6 +7,9 @@ import { runLive } from '../src/live.js';
 import { run } from '../src/cli.js';
 import { BAR_WIDTH, bar } from '../src/fleet-dash.js';
 import { LEGS } from '../src/legs.js';
+
+/** Where `execute` sits on the route, 1-based as `Inference.index` reports it. */
+const EXECUTE = LEGS.findIndex((leg) => leg.id === 'execute') + 1;
 import { cleanupAll, tempRoot } from './helpers/repo-fixture.js';
 
 after(cleanupAll);
@@ -96,7 +99,7 @@ function fakeStdin() {
  * @returns {import('../src/fleet.js').Docket}
  */
 function docket(branch, fields = {}) {
-  const { index = 5, pending = null } = fields;
+  const { index = EXECUTE, pending = null } = fields;
   return {
     branch,
     path: `/bays/${branch.replace(/\//g, '-')}`,
@@ -413,8 +416,8 @@ describe('runLive', () => {
     // the route is eight legs long. Written out, this test would then pass against a first frame
     // that had in fact waited for the count — the one thing it exists to catch. The guard below
     // fails loudly instead of going quiet if a future leg makes the fixture stop discriminating.
-    const wholeLeg = bar(5, LEGS.length, null, BAR_WIDTH);
-    const interpolated = bar(5, LEGS.length, progress, BAR_WIDTH);
+    const wholeLeg = bar(EXECUTE, LEGS.length, null, BAR_WIDTH);
+    const interpolated = bar(EXECUTE, LEGS.length, progress, BAR_WIDTH);
     assert.notEqual(wholeLeg, interpolated, 'the fixture no longer tells the two bar forms apart');
 
     assert.ok(first.includes(wholeLeg), first);
@@ -432,7 +435,7 @@ describe('runLive', () => {
 
     await session.clock.advance(2000);
 
-    assert.match(session.frame(), /█{6}░{5}/, session.frame());
+    assert.ok(session.frame().includes(bar(EXECUTE, LEGS.length, progress, BAR_WIDTH)), session.frame());
     await finish(session);
   });
 
@@ -455,7 +458,7 @@ describe('runLive', () => {
 
     assert.equal(attempt, 2, 'the slow lane did not run a second time');
     assert.equal(session.frame(), filled, 'a failed refresh blanked a column it had already filled');
-    assert.match(session.frame(), /█{6}░{5}/, session.frame());
+    assert.ok(session.frame().includes(bar(EXECUTE, LEGS.length, progress, BAR_WIDTH)), session.frame());
     await finish(session);
   });
 

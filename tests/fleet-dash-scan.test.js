@@ -214,8 +214,8 @@ describe('scanFleet', () => {
     const overlaid = createRepo({ root, name: 'overlaid' });
     addWorktree(overlaid, 'feat/one');
     writeFile(
-      path.join(overlaid, '.waybill', 'bookings', 'contract.md'),
-      bookingFile('contract', '/overlay:contract', 'exit 1'),
+      path.join(overlaid, '.waybill', 'bookings', 'ideate.md'),
+      bookingFile('ideate', '/overlay:ideate', 'exit 1'),
     );
     git(overlaid, ['config', 'waybill.bookingsdir', '.waybill/bookings']);
 
@@ -225,8 +225,8 @@ describe('scanFleet', () => {
     const model = scan(root, { depth: 1 });
     const byName = new Map(model.repos.map((repo) => [repo.name, repo]));
 
-    assert.equal(byName.get('overlaid').bookings.get('contract').command, '/overlay:contract');
-    assert.equal(byName.get('plain').bookings.get('contract').command, '/ideation:ideation');
+    assert.equal(byName.get('overlaid').bookings.get('ideate').command, '/overlay:ideate');
+    assert.equal(byName.get('plain').bookings.get('ideate').command, '/ideation:ideation');
   });
 
   it('never runs a booking stampCmd while scanning more than one repository', () => {
@@ -235,8 +235,8 @@ describe('scanFleet', () => {
     addWorktree(repo, 'feat/one');
     const sentinel = path.join(root, 'stamp-ran');
     writeFile(
-      path.join(repo, '.waybill', 'bookings', 'refine.md'),
-      bookingFile('refine', '/overlay:refine', `touch ${sentinel}`),
+      path.join(repo, '.waybill', 'bookings', 'ideate.md'),
+      bookingFile('ideate', '/overlay:ideate', `touch ${sentinel}`),
     );
     git(repo, ['config', 'waybill.bookingsdir', '.waybill/bookings']);
 
@@ -251,8 +251,8 @@ describe('scanFleet', () => {
     addWorktree(repo, 'feat/one');
     const sentinel = path.join(root, 'stamp-ran');
     writeFile(
-      path.join(repo, '.waybill', 'bookings', 'refine.md'),
-      bookingFile('refine', '/overlay:refine', `touch ${sentinel}`),
+      path.join(repo, '.waybill', 'bookings', 'ideate.md'),
+      bookingFile('ideate', '/overlay:ideate', `touch ${sentinel}`),
     );
     git(repo, ['config', 'waybill.bookingsdir', '.waybill/bookings']);
 
