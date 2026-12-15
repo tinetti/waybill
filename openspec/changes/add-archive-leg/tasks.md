@@ -1,29 +1,29 @@
 ## 1. Failing tests first (route and inference)
 
-- [ ] 1.1 In `tests/legs.test.js:34-38`, pin the seven leg ids in order (`bay,ideate,specify,execute,archive,review,cleanup`) and retitle the test so it no longer says "six". In `:50`, add `archive` to the expected `BOOKABLE_IDS`. Verify: `node --test tests/legs.test.js` fails on the missing `archive` leg.
-- [ ] 1.2 Add `tests/fixtures/archive.js` exporting `archiveFixture(branch)`. Move today's `reviewFixture` body into it: change `add-thing`, every task ticked, at the **active** path `openspec/changes/add-thing/tasks.md`. Verify: the file exists and exports `archiveFixture`.
-- [ ] 1.3 Rewrite `tests/fixtures/review.js` so it writes the ticked `tasks.md` under `openspec/changes/archive/2026-01-01-add-thing/tasks.md`, with no active change. Update its doc comment to say the old body moved to `archive.js`. `cleanup.js` delegates to it, so leave it unchanged. Verify: `grep -n 'changes/archive/' tests/fixtures/review.js` finds the archived path.
-- [ ] 1.4 In `tests/inference.test.js`, update the existing expectations:
+- [x] 1.1 In `tests/legs.test.js:34-38`, pin the seven leg ids in order (`bay,ideate,specify,execute,archive,review,cleanup`) and retitle the test so it no longer says "six". In `:50`, add `archive` to the expected `BOOKABLE_IDS`. Verify: `node --test tests/legs.test.js` fails on the missing `archive` leg.
+- [x] 1.2 Add `tests/fixtures/archive.js` exporting `archiveFixture(branch)`. Move today's `reviewFixture` body into it: change `add-thing`, every task ticked, at the **active** path `openspec/changes/add-thing/tasks.md`. Verify: the file exists and exports `archiveFixture`.
+- [x] 1.3 Rewrite `tests/fixtures/review.js` so it writes the ticked `tasks.md` under `openspec/changes/archive/2026-01-01-add-thing/tasks.md`, with no active change. Update its doc comment to say the old body moved to `archive.js`. `cleanup.js` delegates to it, so leave it unchanged. Verify: `grep -n 'changes/archive/' tests/fixtures/review.js` finds the archived path.
+- [x] 1.4 In `tests/inference.test.js`, update the existing expectations:
   - the cases table (`:140-147`) gains an `archive` row using `archiveFixture`;
   - the "all complete" case at `:285` (active change, every task ticked) now expects `archive`;
   - the completed list at `:575` gains `archive`;
   - the finished-but-unarchived case at `:580-584` now expects `archive`.
 
   Verify: these cases fail before 2.1 lands.
-- [ ] 1.5 Add `archive leg: a fully ticked active change resolves to archive` to `tests/inference.test.js`. It asserts leg `archive`, booking command `/spec:archive` and changeId `add-thing`. Verify: it fails before 2.1.
-- [ ] 1.6 Add `archive leg: an archived change of the docket's own resolves to review`. It uses an archived `tasks.md` committed on the branch, so it is in the diff, and no active change. Also assert that the same state, plus an open request (`forgePath('open')`), resolves to `cleanup`. Verify: it fails before 2.1–2.2.
-- [ ] 1.7 Add `archive leg: an overlay that rebooks execute away from OpenSpec without rebooking archive stalls at archive`. The overlay's `execute` stamp must pass with no `openspec/` directory at all. Assert that the docket resolves to `archive`. Verify: it fails before 2.1.
-- [ ] 1.8 Add an edge case titled with `archive leg`: a change archived on the trunk does not stamp the archive leg. Commit an archived change on the base branch, then give the branch an active change with every task ticked. The docket must resolve to `archive`. Verify: the case is present, and passes or fails for the stated reason.
-- [ ] 1.9 Add `archive leg: the superpowers-execute example walks through archive to review`. Load `examples/` as the overlay, following the pattern at `tests/commands.test.js:658-700` and `tests/bookings-overlay.test.js:395`. Assert ticked-active → `archive`, then the change archived on the branch → `review`, not `execute`. Verify: it fails before 3.1.
+- [x] 1.5 Add `archive leg: a fully ticked active change resolves to archive` to `tests/inference.test.js`. It asserts leg `archive`, booking command `/spec:archive` and changeId `add-thing`. Verify: it fails before 2.1.
+- [x] 1.6 Add `archive leg: an archived change of the docket's own resolves to review`. It uses an archived `tasks.md` committed on the branch, so it is in the diff, and no active change. Also assert that the same state, plus an open request (`forgePath('open')`), resolves to `cleanup`. Verify: it fails before 2.1–2.2.
+- [x] 1.7 Add `archive leg: an overlay that rebooks execute away from OpenSpec without rebooking archive stalls at archive`. The overlay's `execute` stamp must pass with no `openspec/` directory at all. Assert that the docket resolves to `archive`. Verify: it fails before 2.1.
+- [x] 1.8 Add an edge case titled with `archive leg`: a change archived on the trunk does not stamp the archive leg. Commit an archived change on the base branch, then give the branch an active change with every task ticked. The docket must resolve to `archive`. Verify: the case is present, and passes or fails for the stated reason.
+- [x] 1.9 Add `archive leg: the superpowers-execute example walks through archive to review`. Load `examples/` as the overlay, following the pattern at `tests/commands.test.js:658-700` and `tests/bookings-overlay.test.js:395`. Assert ticked-active → `archive`, then the change archived on the branch → `review`, not `execute`. Verify: it fails before 3.1.
 
 ## 2. Route and booking
 
-- [ ] 2.1 In `src/legs.js`, insert `{ id: 'archive', owner: 'booking' }` into `LEGS` between `execute` and `review`, and update any doc comment that enumerates the legs. Verify: the route-order check from the contract exits 0, and `node --test tests/legs.test.js` passes:
+- [x] 2.1 In `src/legs.js`, insert `{ id: 'archive', owner: 'booking' }` into `LEGS` between `execute` and `review`, and update any doc comment that enumerates the legs. Verify: the route-order check from the contract exits 0, and `node --test tests/legs.test.js` passes:
 
   ```
   node --input-type=module -e "const {LEGS}=await import('./src/legs.js'); process.exit(LEGS.map(l=>l.id).join()==='bay,ideate,specify,execute,archive,review,cleanup'?0:1)"
   ```
-- [ ] 2.2 Create `bookings/openspec-archive.md`.
+- [x] 2.2 Create `bookings/openspec-archive.md`.
   - Frontmatter:
     - `leg: archive`
     - `command: /spec:archive`
@@ -39,8 +39,8 @@
     - that an overlay which rebooks execute away from OpenSpec must rebook this leg too.
 
   Verify: `node --test tests/bookings.test.js` loads it.
-- [ ] 2.3 In `tests/bookings.test.js:166`, add `archive` to the list of legs that take no brief. Verify: `node --test tests/bookings.test.js` passes.
-- [ ] 2.4 Verify: `node --test --test-reporter=tap --test-name-pattern='archive leg' tests/inference.test.js | grep -qE '^# pass ([4-9]|[1-9][0-9]+)$'` exits 0 for 1.5–1.8. Task 1.9 waits for 3.1.
+- [x] 2.3 In `tests/bookings.test.js:166`, add `archive` to the list of legs that take no brief. Verify: `node --test tests/bookings.test.js` passes.
+- [x] 2.4 Verify: `node --test --test-reporter=tap --test-name-pattern='archive leg' tests/inference.test.js | grep -qE '^# pass ([4-9]|[1-9][0-9]+)$'` exits 0 for 1.5–1.8. Task 1.9 waits for 3.1.
 
 ## 3. Example overlay
 

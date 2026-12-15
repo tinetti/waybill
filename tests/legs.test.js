@@ -31,11 +31,11 @@ describe('the leg model', () => {
     );
   });
 
-  it('is exactly the six ids of the route, in order', () => {
+  it('is exactly the ids of the route, in order', () => {
     // The one assertion here that does name the route outright. The rest of this suite holds the
     // shape at any length; this one holds the route itself, because a rename or a dropped leg is a
     // change to the product and should have to be written down, not merely observed.
-    assert.deepEqual(LEGS.map((leg) => leg.id), ['bay', 'ideate', 'specify', 'execute', 'review', 'cleanup']);
+    assert.deepEqual(LEGS.map((leg) => leg.id), ['bay', 'ideate', 'specify', 'execute', 'archive', 'review', 'cleanup']);
   });
 
   it('keeps the off-route bookings off the route, and bookable all the same', () => {
@@ -47,7 +47,7 @@ describe('the leg model', () => {
     }
     // A literal, not the implementation's own expression: `[...LEGS.map(...), ...OFF_ROUTE_BOOKINGS]`
     // restates the derivation and so could never fail.
-    assert.deepEqual(BOOKABLE_IDS, ['bay', 'ideate', 'specify', 'execute', 'review', 'cleanup', 'brainstorm']);
+    assert.deepEqual(BOOKABLE_IDS, ['bay', 'ideate', 'specify', 'execute', 'archive', 'review', 'cleanup', 'brainstorm']);
   });
 
   it('terminates on cleanup, stated against the end of the list so it holds at any length', () => {

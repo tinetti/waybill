@@ -27,7 +27,8 @@ import { bayFixture } from './fixtures/bay.js';
 import { ideateFixture } from './fixtures/ideate.js';
 import { specifyFixture } from './fixtures/specify.js';
 import { CHANGE_ID, executeFixture } from './fixtures/execute.js';
-import { reviewFixture } from './fixtures/review.js';
+import { archiveFixture } from './fixtures/archive.js';
+import { ARCHIVED_CHANGE, reviewFixture } from './fixtures/review.js';
 import { cleanupFixture } from './fixtures/cleanup.js';
 
 after(cleanupAll);
@@ -135,6 +136,7 @@ describe('resolveLeg', () => {
     ['ideate', ideateFixture],
     ['specify', specifyFixture],
     ['execute', executeFixture],
+    ['archive', archiveFixture],
     ['review', reviewFixture],
     ['cleanup', cleanupFixture, 'open'],
   ];
@@ -286,6 +288,14 @@ describe('resolveLeg', () => {
     // a diff worth stamping.
     writeFile(path.join(elsewhere, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
     writeFile(path.join(elsewhere, 'openspec', 'changes', CHANGE_ID, 'tasks.md'), '- [x] a\n- [x] b\n');
+
+    // Every task ticked but the change still active is the archive leg, not the end of the walk.
+    assert.equal(resolve(elsewhere, undefined, 'open').leg, 'archive');
+
+    // Archived on the branch — moved, exactly as the archive leg's carrier does — and every leg passes.
+    const archived = path.join(elsewhere, 'openspec', 'changes', 'archive', ARCHIVED_CHANGE);
+    fs.mkdirSync(path.dirname(archived), { recursive: true });
+    fs.renameSync(path.join(elsewhere, 'openspec', 'changes', CHANGE_ID), archived);
 
     const result = resolve(elsewhere, undefined, 'open');
     assert.equal(result.leg, null);
@@ -567,12 +577,12 @@ describe('the change id is scoped to the branch', () => {
     assert.equal(state.progress.changeId, null);
   });
 
-  it('reads an archived change of this docket as specify and execute done', () => {
+  it('reads an archived change of this docket as specify, execute and archive done', () => {
     const bay = docketAfter({ 'openspec/changes/inherited/tasks.md': '- [ ] a\n' });
     writeFile(path.join(bay, 'openspec', 'changes', 'archive', '2026-09-15-mine', 'tasks.md'), '- [x] a\n- [x] b\n');
 
     const state = resolve(bay);
-    assert.deepEqual(state.completed, ['bay', 'ideate', 'specify', 'execute']);
+    assert.deepEqual(state.completed, ['bay', 'ideate', 'specify', 'execute', 'archive']);
     // `review` rather than `cleanup`: the work is finished and the stub forge reports nothing open.
     assert.equal(state.leg, 'review');
   });
@@ -581,7 +591,8 @@ describe('the change id is scoped to the branch', () => {
     const bay = docketAfter({ 'openspec/changes/inherited/tasks.md': '- [ ] a\n' });
     writeFile(path.join(bay, 'openspec', 'changes', 'mine', 'tasks.md'), '- [x] a\n');
 
-    assert.equal(resolve(bay).leg, 'review');
+    // Execute is stamped; the change is still active, so the docket waits on the archive leg.
+    assert.equal(resolve(bay).leg, 'archive');
   });
 
   it('does not stamp execute on a docket\'s own change with no tasks in it', () => {
@@ -599,6 +610,99 @@ describe('the change id is scoped to the branch', () => {
     assert.equal(state.docketOpen, true);
     assert.ok(state.warnings.some((text) => /no leg will stamp/.test(text)));
     assert.equal(state.changeId, null);
+  });
+});
+
+describe('the archive leg', () => {
+  const EXAMPLES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'examples');
+
+  /**
+   * Move the docket's active change under `openspec/changes/archive/`, exactly as the archive
+   * leg's carrier does.
+   *
+   * @param {string} dir
+   */
+  function archiveChange(dir) {
+    const target = path.join(dir, 'openspec', 'changes', 'archive', ARCHIVED_CHANGE);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.renameSync(path.join(dir, 'openspec', 'changes', CHANGE_ID), target);
+  }
+
+  it('archive leg: a fully ticked active change resolves to archive', () => {
+    const result = resolve(archiveFixture().dir);
+
+    assert.equal(result.leg, 'archive');
+    assert.equal(result.booking.command, '/spec:archive');
+    assert.equal(result.changeId, CHANGE_ID);
+  });
+
+  it('archive leg: an archived change of the docket\'s own resolves to review', () => {
+    // Committed on the branch rather than left untracked, so it is in the branch's diff the way a
+    // real archive leg leaves it: the carrier commits the move.
+    const repo = createRepo({ remote: true, originHead: true });
+    const bay = addWorktree(repo, 'feat/thing');
+    commitPapers(bay, {
+      'docs/ideation/thing/contract.md': '# Contract\n',
+      [`openspec/changes/archive/${ARCHIVED_CHANGE}/tasks.md`]: '- [x] a\n- [x] b\n',
+    });
+
+    const result = resolve(bay);
+    assert.equal(result.leg, 'review');
+    assert.equal(result.changeId, null);
+    assert.deepEqual(result.completed, ['bay', 'ideate', 'specify', 'execute', 'archive']);
+
+    // The same state with a request open has moved on past review.
+    assert.equal(resolve(bay, undefined, 'open').leg, 'cleanup');
+  });
+
+  it('archive leg: an overlay that rebooks execute away from OpenSpec without rebooking archive stalls at archive', () => {
+    // Pins the breaking change rather than papering over it: Waybill never skips the leg on its
+    // own, so an overlay that leaves OpenSpec behind must rebook archive too.
+    const fixture = ideateFixture();
+    writeFile(path.join(fixture.dir, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
+    writeFile(path.join(fixture.dir, 'docs', 'plans', 'thing', 'plan.md'), '# Plan\n');
+    writeFile(path.join(fixture.dir, 'docs', 'plans', 'thing', 'done.md'), '# Done\n');
+    assert.equal(fs.existsSync(path.join(fixture.dir, 'openspec')), false, 'the premise: no openspec/ at all');
+
+    const bookings = bookingsWith({
+      'specify.md': ['---', 'leg: specify', 'command: /plan', 'model: m', 'stampPath: docs/plans/*/plan.md', '---', ''].join('\n'),
+      'execute.md': ['---', 'leg: execute', 'command: /build', 'model: m', 'stampPath: docs/plans/*/done.md', '---', ''].join('\n'),
+    });
+
+    const result = resolve(fixture.dir, bookings);
+    assert.deepEqual(result.completed, ['bay', 'ideate', 'specify', 'execute']);
+    assert.equal(result.leg, 'archive');
+    assert.equal(result.booking.command, '/spec:archive');
+  });
+
+  it('archive leg: a change archived on the trunk does not stamp the archive leg', () => {
+    // The archive stamp is diff-scoped: a change some earlier docket archived on the default branch
+    // is inherited, not this docket's work, and must not carry it past its own archive leg.
+    const repo = createRepo({ remote: true, originHead: true });
+    commitPapers(repo, { 'openspec/changes/archive/2025-12-01-shipped/tasks.md': '- [x] a\n' });
+    const bay = addWorktree(repo, 'feat/thing');
+    writeFile(path.join(bay, 'docs', 'ideation', 'thing', 'contract.md'), '# Contract\n');
+    writeFile(path.join(bay, 'openspec', 'changes', CHANGE_ID, 'tasks.md'), '- [x] a\n- [x] b\n');
+
+    const result = resolve(bay);
+    assert.equal(result.leg, 'archive');
+    assert.equal(result.changeId, CHANGE_ID);
+  });
+
+  it('archive leg: the superpowers-execute example walks through archive to review', () => {
+    // `examples/` loaded as the overlay, as the README tells an operator to: its execute stamp must
+    // keep passing once the change has moved under `archive/`, or the docket falls back to execute.
+    const bookings = new Map([
+      ...loadBookings(BUILTIN_BOOKINGS, { knownLegs: BOOKABLE_IDS }),
+      ...loadBookings(EXAMPLES, { knownLegs: BOOKABLE_IDS }),
+    ]);
+    assert.equal(bookings.get('execute').command, 'superpowers:subagent-driven-development');
+
+    const fixture = archiveFixture();
+    assert.equal(resolve(fixture.dir, bookings).leg, 'archive');
+
+    archiveChange(fixture.dir);
+    assert.equal(resolve(fixture.dir, bookings).leg, 'review');
   });
 });
 
