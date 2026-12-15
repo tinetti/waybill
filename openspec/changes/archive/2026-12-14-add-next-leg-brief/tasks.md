@@ -177,7 +177,7 @@ point at them.
   `for f in README.md docs/guide/02-glossary.md docs/guide/03-reference.md commands/next.md commands/bay.md commands/help.md; do grep -q 'waybill:brief' "$f" || exit 1; done`.
 - [x] 9.2 Run the repo's lint and format check as CI does (the scripts in `package.json`), and
   `openspec validate add-next-leg-brief --strict`. Both exit 0.
-- [ ] 9.3 Manual, by the repo owner: run one real effort through `/waybill:new` → `/waybill:bay` →
+- [x] 9.3 Manual, by the repo owner: run one real effort through `/waybill:new` → `/waybill:bay` →
   answer yes to the brief prompt → `/clear` → paste the handover. Confirm that `git status` in the
   bay is clean, that `RUN:` carries `Brief: … (read first)`, and that ideation's intake prints
   `Carrying brainstorm conclusion…` from the brief. Record the outcome in the PR description; if the
